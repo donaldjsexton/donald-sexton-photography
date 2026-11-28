@@ -2026,6 +2026,13 @@ Schedule::command('media:generate-variants --summary-only')
     ->withoutOverlapping(360)
     ->runInBackground();
 
+// Weekly report of what the 24-month lead rule would delete. Dry run only:
+// live deletion needs LEAD_RETENTION_LIVE=true and a manual --force run.
+Schedule::command('leads:prune --dry-run')
+    ->weeklyOn(1, '05:00')
+    ->withoutOverlapping()
+    ->runInBackground();
+
 Schedule::command('invoices:send-overdue-reminders')
     ->dailyAt('09:00')
     ->withoutOverlapping()
