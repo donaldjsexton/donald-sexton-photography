@@ -58,6 +58,12 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        'retention' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/retention.log'),
+            'days' => 730,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
