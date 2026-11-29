@@ -61,6 +61,18 @@ class InquiryEventTypeTest extends TestCase
         $this->assertDatabaseHas('inquiries', ['email' => 'h2@example.com', 'heard_about' => 'Other: A podcast', 'lead_source' => 'other']);
     }
 
+    public function test_instant_submissions_are_silently_dropped(): void
+    {
+        $fast = \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp);
+        $this->post(route('inquiry.store'), $this->inquiryPayload(['email' => 'bot@example.com', 'form_token' => $fast]))
+            ->assertRedirect(route('inquiry.thank-you'));
+        $this->assertDatabaseMissing('inquiries', ['email' => 'bot@example.com']);
+
+        $slow = \Illuminate\Support\Facades\Crypt::encryptString((string) now()->subSeconds(10)->timestamp);
+        $this->post(route('inquiry.store'), $this->inquiryPayload(['email' => 'human@example.com', 'form_token' => $slow]));
+        $this->assertDatabaseHas('inquiries', ['email' => 'human@example.com']);
+    }
+
     public function test_lead_source_is_optional_validated_and_stored(): void
     {
         $this->get(route('inquiry.create'))->assertOk()->assertSee('How did you hear about us?');
