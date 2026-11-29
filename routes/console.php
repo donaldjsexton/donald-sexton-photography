@@ -2068,3 +2068,8 @@ Schedule::command('venue:backfill-links')
     ->dailyAt('02:50')
     ->withoutOverlapping()
     ->runInBackground();
+
+// Nightly DB + .env + private storage backup (media is pulled via rsync, see config/backup.php).
+Schedule::command('backup:run')->dailyAt('02:30')->onOneServer();
+Schedule::command('backup:clean')->dailyAt('02:50');
+Schedule::command('backup:monitor')->dailyAt('03:10');
