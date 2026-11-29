@@ -50,6 +50,17 @@ class InquiryEventTypeTest extends TestCase
             ->assertSessionHasErrors('event_type');
     }
 
+    public function test_heard_about_choice_is_stored_and_maps_lead_source(): void
+    {
+        $this->get(route('inquiry.create'))->assertOk()->assertSee('Venue/planner referral');
+
+        $this->post(route('inquiry.store'), $this->inquiryPayload(['email' => 'h1@example.com', 'heard_about' => 'Instagram']));
+        $this->assertDatabaseHas('inquiries', ['email' => 'h1@example.com', 'heard_about' => 'Instagram', 'lead_source' => 'instagram']);
+
+        $this->post(route('inquiry.store'), $this->inquiryPayload(['email' => 'h2@example.com', 'heard_about' => 'Other', 'heard_about_other' => 'A podcast']));
+        $this->assertDatabaseHas('inquiries', ['email' => 'h2@example.com', 'heard_about' => 'Other: A podcast', 'lead_source' => 'other']);
+    }
+
     public function test_lead_source_is_optional_validated_and_stored(): void
     {
         $this->get(route('inquiry.create'))->assertOk()->assertSee('How did you hear about us?');

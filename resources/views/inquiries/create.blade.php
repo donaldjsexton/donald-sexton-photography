@@ -191,17 +191,28 @@
                         <p class="form-step__copy">A sentence or two is plenty.</p>
 
                         <label>
-                            How did you hear about us? <span class="meta">(optional)</span>
-                            <select name="lead_source" id="lead_source" toolparamdescription="Optional: how the person found the studio." @error('lead_source') aria-invalid="true" aria-describedby="lead_source-error" @enderror>
+                            How did you hear about us?
+                            <select name="heard_about" id="heard_about" required toolparamdescription="How the person found the studio." @error('heard_about') aria-invalid="true" aria-describedby="heard_about-error" @enderror>
                                 <option value="">Please choose…</option>
-                                @foreach (\App\Models\Inquiry::leadSourceOptions() as $value => $label)
-                                    <option value="{{ $value }}" @selected(old('lead_source') === $value)>{{ $label }}</option>
+                                @foreach (array_keys(\App\Models\Inquiry::heardAboutOptions()) as $label)
+                                    <option value="{{ $label }}" @selected(old('heard_about') === $label)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            @error('lead_source')
-                                <p class="field-error" id="lead_source-error">{{ $message }}</p>
+                            @error('heard_about')
+                                <p class="field-error" id="heard_about-error">{{ $message }}</p>
                             @enderror
                         </label>
+
+                        <label id="heard_about_other_wrap" @if (old('heard_about') !== 'Other') hidden @endif>
+                            Where did you find me? <span class="meta">(optional)</span>
+                            <input type="text" name="heard_about_other" id="heard_about_other" maxlength="200" value="{{ old('heard_about_other') }}">
+                        </label>
+                        <script>
+                            (function () {
+                                var s = document.getElementById('heard_about'), w = document.getElementById('heard_about_other_wrap');
+                                if (s && w) s.addEventListener('change', function () { w.hidden = s.value !== 'Other'; });
+                            })();
+                        </script>
 
                         <label>
                             Message <span class="meta">(optional)</span>

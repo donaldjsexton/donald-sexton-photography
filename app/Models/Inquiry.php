@@ -68,6 +68,19 @@ class Inquiry extends Model
      *
      * @return array<string, string>
      */
+    /** Public form choices for "How did you hear about us?": label => lead_source key. */
+    public static function heardAboutOptions(): array
+    {
+        return [
+            'Google search' => 'google_search',
+            'Facebook' => 'facebook',
+            'Instagram' => 'instagram',
+            'Venue/planner referral' => 'venue_vendor_referral',
+            'Past client/friend' => 'past_client_referral',
+            'Other' => 'other',
+        ];
+    }
+
     public static function leadSourceOptions(): array
     {
         return [
