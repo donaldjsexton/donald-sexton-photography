@@ -322,7 +322,7 @@ Route::get('/quiz', [QuizController::class, 'show'])->name('quiz.show');
 Route::post('/quiz', [QuizController::class, 'store'])->middleware('throttle:10,1')->name('quiz.store');
 Route::get('/quiz/unsubscribe/{token}', [QuizController::class, 'unsubscribe'])->name('quiz.unsubscribe');
 Route::get('/inquire', [InquiryController::class, 'create'])->name('inquiry.create');
-Route::post('/inquire', [InquiryController::class, 'store'])->name('inquiry.store');
+Route::post('/inquire', [InquiryController::class, 'store'])->middleware('throttle:inquiry')->name('inquiry.store');
 Route::get('/thank-you', [InquiryController::class, 'thankYou'])->name('inquiry.thank-you');
 
 Route::get('/questionnaire/thank-you', [QuestionnaireController::class, 'thankYou'])->name('questionnaire.thank-you');

@@ -93,6 +93,8 @@
                     <input type="hidden" name="utm_medium" value="{{ old('utm_medium', request('utm_medium')) }}">
                     <input type="hidden" name="utm_campaign" value="{{ old('utm_campaign', request('utm_campaign')) }}">
 
+                    <input type="hidden" name="form_token" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">
+
                     <div aria-hidden="true" style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;">
                         <label>
                             Website

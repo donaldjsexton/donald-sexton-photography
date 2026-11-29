@@ -42,7 +42,7 @@ class InquiryController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if (filled($request->input('website'))) {
+        if (filled($request->input('website')) || $this->submittedTooFast((string) $request->input('form_token'))) {
             return redirect()->route('inquiry.thank-you');
         }
 
@@ -128,6 +128,21 @@ class InquiryController extends Controller
         $this->pushNotify($inquiry);
 
         return redirect()->route('inquiry.thank-you')->with('inquiry_submitted', true);
+    }
+
+    /** True when the form token shows the page was submitted less than 3 seconds after render. A missing/invalid token is not blocked. */
+    private function submittedTooFast(string $token): bool
+    {
+        if ($token === '') {
+            return false;
+        }
+        try {
+            $issued = (int) \Illuminate\Support\Facades\Crypt::decryptString($token);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $issued > 0 && (now()->timestamp - $issued) < 3;
     }
 
     private function linkContact(Inquiry $inquiry): void
