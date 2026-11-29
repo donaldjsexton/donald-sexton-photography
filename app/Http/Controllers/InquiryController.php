@@ -62,11 +62,22 @@ class InquiryController extends Controller
             'coverage_interest' => ['nullable', 'array'],
             'coverage_interest.*' => ['string', 'max:255'],
             'heard_about' => ['nullable', 'string', 'max:255'],
+            'heard_about_other' => ['nullable', 'string', 'max:200'],
             'lead_source' => ['nullable', Rule::in(array_keys(Inquiry::leadSourceOptions()))],
             'message' => ['nullable', 'string'],
             'sms_opt_in_transactional' => ['nullable', 'boolean'],
             'sms_opt_in_marketing' => ['nullable', 'boolean'],
         ]);
+
+        $heardOptions = Inquiry::heardAboutOptions();
+        $other = trim((string) ($validated['heard_about_other'] ?? ''));
+        unset($validated['heard_about_other']);
+        if (($validated['heard_about'] ?? null) === 'Other' && $other !== '') {
+            $validated['heard_about'] = 'Other: '.$other;
+        }
+        if (isset($validated['heard_about'], $heardOptions[explode(':', $validated['heard_about'])[0]])) {
+            $validated['lead_source'] ??= $heardOptions[explode(':', $validated['heard_about'])[0]];
+        }
 
         $utm = [
             'utm_source' => $request->string('utm_source')->toString() ?: null,

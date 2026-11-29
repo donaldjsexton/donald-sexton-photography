@@ -76,6 +76,9 @@
                 <div class="text-gray-500 dark:text-gray-400">{{ $inquiry->created_at?->format('M j, Y g:i A') }}</div>
                 <div class="min-w-0">
                     <p class="truncate text-gray-700 dark:text-gray-300">{{ str($inquiry->source)->replace('_', ' ')->headline() }}</p>
+                    @if ($inquiry->heard_about)
+                        <p class="truncate text-xs text-gray-500 dark:text-gray-400">Heard: {{ $inquiry->heard_about }}</p>
+                    @endif
                     <p class="truncate text-xs text-gray-500 dark:text-gray-400">
                         {{ collect([$inquiry->utm_source, $inquiry->utm_medium, $inquiry->utm_campaign])->filter()->implode(' · ') ?: 'No campaign data' }}
                     </p>
