@@ -50,6 +50,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Support\Facades\RateLimiter::for('inquiry', fn (\Illuminate\Http\Request $request) => app()->runningUnitTests()
+            ? \Illuminate\Cache\RateLimiting\Limit::none()
+            : \Illuminate\Cache\RateLimiting\Limit::perMinute(8)->by($request->ip()));
+
         if (View::exists('vendor.pagination.editorial')) {
             Paginator::defaultView('vendor.pagination.editorial');
         } else {
