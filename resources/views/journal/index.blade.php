@@ -7,6 +7,7 @@
 @endphp
 
 @section('title', $title)
+@section('meta_description', 'Real wedding stories, venue guides, and planning advice from a Clearwater wedding photographer.')
 @section('og_image', $firstJournalImage ?: '')
 @section('og_image_alt', $title)
 

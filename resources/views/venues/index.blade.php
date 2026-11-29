@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Venues')
+@section('title', 'Tampa Bay Wedding Venues I Have Photographed')
+@section('meta_description', 'Wedding venues around Clearwater, St. Petersburg, and Tampa, each with real weddings photographed there. Useful if you are choosing a place for your day.')
 
 @section('content')
     <x-editorial.page-hero

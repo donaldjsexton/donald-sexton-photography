@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Check Availability')
+@section('title', 'Check Your Wedding Date')
+@section('meta_description', 'Share your date and venue and I will reply personally to confirm availability for your Tampa Bay wedding, elopement, or portrait session.')
 
 @php
     $prefill = ($prefill ?? []) + ['primary_name' => '', 'email' => '', 'event_date' => '', 'event_type' => '', 'venue_name' => '', 'guest_count_range' => '', 'message' => ''];
