@@ -55,6 +55,19 @@ class VenueFaqsTest extends TestCase
             ->assertSee('"@type":"BreadcrumbList"', false);
     }
 
+    public function test_answer_intro_only_shows_when_published(): void
+    {
+        $venue = Venue::create(['name' => 'Lakeside Estate', 'slug' => 'lakeside-estate', 'answer_intro' => 'Draft answer sentence here.']);
+
+        $this->get(route('venues.show', $venue->slug))->assertOk()->assertDontSee('Draft answer sentence here.');
+
+        $venue->update(['answer_intro_published' => true]);
+
+        $this->get(route('venues.show', $venue->slug))->assertOk()
+            ->assertSee('Draft answer sentence here.')
+            ->assertSee('Check your date at Lakeside Estate');
+    }
+
     public function test_venue_page_skips_faq_schema_when_no_faqs_configured(): void
     {
         $venue = Venue::create([

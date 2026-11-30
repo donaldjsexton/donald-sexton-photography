@@ -39,6 +39,15 @@
         ratio="portrait"
     />
 
+    @if ($venue->answer_intro_published && filled($venue->answer_intro))
+        <section class="section" aria-label="About photographing weddings at {{ $venue->name }}">
+            <div class="page-shell--tight page-stack">
+                <p class="venue-answer">{{ $venue->answer_intro }}</p>
+                <p><a class="cta" href="{{ route('inquiry.create', ['venue_name' => $venue->name]) }}">Check your date at {{ $venue->name }}</a></p>
+            </div>
+        </section>
+    @endif
+
     @if ($venue->body)
         <x-editorial.reading-section>
             {!! $venue->body !!}

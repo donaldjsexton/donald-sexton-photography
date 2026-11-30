@@ -133,6 +133,16 @@
             </x-ui.field>
         </div>
 
+        <x-ui.field label="Answer-first intro (top of page)">
+            <textarea class="{{ $input }}" name="answer_intro" rows="4" maxlength="1200">{{ old('answer_intro', $venue->answer_intro) }}</textarea>
+            <label class="mt-2 flex items-center gap-2 text-sm font-normal">
+                <input type="hidden" name="answer_intro_published" value="0">
+                <input type="checkbox" name="answer_intro_published" value="1" @checked(old('answer_intro_published', $venue->answer_intro_published))>
+                Published (shows on the public venue page)
+            </label>
+            <span class="text-xs font-normal text-gray-500 dark:text-gray-400">2-3 plain sentences: who I am, that I photograph weddings here, what I know about the venue. Leave unpublished while it is a draft.</span>
+        </x-ui.field>
+
         <x-ui.field label="FAQs">
             <textarea class="{{ $input }}" name="faqs_text" rows="6" placeholder="Has anyone gotten married here? | Yes — we've covered several weddings here, and the courtyard light around sunset is especially good.
 What time of day looks best at this venue? | Late afternoon through golden hour, with sunset around the west lawn.">{{ $faqsText }}</textarea>
