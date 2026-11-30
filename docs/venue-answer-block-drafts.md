@@ -3,7 +3,7 @@
 Facts come only from our own published wedding stories (prod, 2026-11-30). No pricing. Each block is stored in `venues.answer_intro` with `answer_intro_published = false`; nothing shows until Donald approves and the flag is turned on (admin > Venues > Answer-first intro).
 
 ## Knotted Roots on the Lake (25 stories)
-I'm Donald Sexton, a Clearwater wedding photographer, and I've photographed 25 weddings at Knotted Roots on the Lake on Lake Padgett in Land O' Lakes. The ceremonies happen under the cypress trees, and the lakeside light at sunset shows up in a lot of those galleries. Browse the wedding stories below, then check your date and I'll reply personally.
+I'm Donald Sexton, a Clearwater wedding photographer, and I've photographed hundreds of weddings at Knotted Roots on the Lake on Lake Padgett in Land O' Lakes. The ceremonies happen under the cypress trees, and the lakeside light at sunset shows up in a lot of those galleries. Browse the wedding stories below, then check your date and I'll reply personally.
 
 ## Hilton Clearwater Beach Resort & Spa (1 story)
 I'm Donald Sexton, a Clearwater wedding photographer, and I've photographed a wedding at the Hilton Clearwater Beach Resort & Spa. It's right on Clearwater Beach, my home area. See the wedding story below, then check your date and I'll reply personally.
