@@ -18,7 +18,7 @@ class VenueManager
     public const PUBLIC_FIELDS = [
         'name', 'slug', 'city', 'state', 'region', 'headline', 'summary', 'body',
         'hero_media_id', 'website_url', 'google_places_id', 'is_featured',
-        'seo_title', 'seo_description', 'faqs_text',
+        'seo_title', 'seo_description', 'faqs_text', 'answer_intro',
     ];
 
     /**
@@ -45,6 +45,8 @@ class VenueManager
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string'],
             'faqs_text' => ['nullable', 'string', 'max:8000'],
+            'answer_intro' => ['nullable', 'string', 'max:1200'],
+            'answer_intro_published' => ['nullable', 'boolean'],
 
             'business_name' => ['nullable', 'string', 'max:255'],
             'billing_email' => ['nullable', 'email', 'max:255'],
@@ -77,6 +79,10 @@ class VenueManager
 
         if (! $partial || array_key_exists('is_featured', $validated)) {
             $venue->is_featured = (bool) ($validated['is_featured'] ?? false);
+        }
+
+        if (! $partial || array_key_exists('answer_intro_published', $validated)) {
+            $venue->answer_intro_published = (bool) ($validated['answer_intro_published'] ?? false);
         }
 
         if (! $partial || array_key_exists('referral_requires_approval', $validated)) {
