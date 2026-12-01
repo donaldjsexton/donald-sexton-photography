@@ -282,6 +282,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 Route::get('/', HomeController::class)->name('home')->withoutMiddleware($statelessBotMiddleware)->middleware(CachePublicResponses::class);
 
+Route::post('/a/t', \App\Http\Controllers\AnalyticsBeaconController::class)
+    ->name('analytics.beacon')
+    ->withoutMiddleware($statelessBotMiddleware)
+    ->middleware('throttle:120,1');
+
 Route::get('/start', [OnboardingController::class, 'create'])->name('onboarding.create');
 Route::post('/start', [OnboardingController::class, 'store'])->name('onboarding.store');
 

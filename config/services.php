@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'analytics' => [
+        'enabled' => env('FIRST_PARTY_ANALYTICS', true),
+    ],
+
     'clarity' => [
         'id' => env('CLARITY_ID'),
     ],

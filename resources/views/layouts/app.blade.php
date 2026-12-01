@@ -168,6 +168,9 @@
             })();
         </script>
     @endif
+    @if (config('services.analytics.enabled') && ! request()->is('admin', 'admin/*', 'portal', 'portal/*', 'g/*', 'a/*'))
+        @include('partials.first-party-analytics')
+    @endif
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
