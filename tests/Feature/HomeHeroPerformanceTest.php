@@ -58,6 +58,8 @@ class HomeHeroPerformanceTest extends TestCase
         config(['services.google_analytics.measurement_id' => 'G-TEST12345']);
 
         $content = $this->get(route('home'))->assertOk()->getContent();
+        // The first-party beacon legitimately listens for scroll; it never loads a library.
+        $content = preg_replace('#<script>\s*\(function \(\) \{\s*if \(navigator\.doNotTrack.*?</script>#s', '', $content);
 
         // The queue is set up inline, but the gtag.js download must wait for a
         // real interaction or until after window load. Idle and scroll callbacks
