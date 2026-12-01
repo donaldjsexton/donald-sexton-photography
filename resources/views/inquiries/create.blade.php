@@ -85,7 +85,7 @@
                     <li class="form-stepper__step" data-step-indicator="3"><span>3</span> A short note</li>
                 </ol>
 
-                <form method="POST" action="{{ route('inquiry.store') }}" data-multistep-form novalidate
+                <form method="POST" action="{{ route('inquiry.store') }}" data-multistep-form data-clarity-mask="True" novalidate
                       toolname="send_photography_inquiry"
                       tooldescription="Ask about availability and pricing for wedding, elopement, engagement or portrait photography in Clearwater, Tampa Bay and the rest of Florida. The person reviews the filled-in form and presses Send Inquiry themselves; a real reply comes by email within 24 hours.">
                     @csrf

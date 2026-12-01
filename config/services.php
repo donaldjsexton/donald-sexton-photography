@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'clarity' => [
+        'id' => env('CLARITY_ID'),
+    ],
+
     'google_analytics' => [
         'measurement_id' => env('GOOGLE_ANALYTICS_MEASUREMENT_ID'),
     ],
