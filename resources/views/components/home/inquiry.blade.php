@@ -16,7 +16,7 @@
             <p class="section-copy">{{ $inquiryCopy }}</p>
         </div>
 
-        <form class="home-inline-inquiry__form" method="GET" action="{{ route('inquiry.create') }}" data-inline-inquiry
+        <form data-clarity-mask="True" class="home-inline-inquiry__form" method="GET" action="{{ route('inquiry.create') }}" data-inline-inquiry
               toolname="start_photography_inquiry"
               tooldescription="Start a photography inquiry: carries the person's name, email and date to the full inquiry form on the next page. Nothing is sent to the studio until the full form is submitted.">
             <label>

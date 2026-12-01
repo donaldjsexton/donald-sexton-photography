@@ -46,7 +46,7 @@
         <p class="quiz__small">Rated 5.0 on Google, Zola and WeddingWire.</p>
     </section>
 
-    <form id="quiz-form" hidden novalidate>
+    <form id="quiz-form" hidden novalidate data-clarity-mask="True">
         <div class="quiz__hp"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="quiz__bar"><i id="quiz-bar"></i></div>
 

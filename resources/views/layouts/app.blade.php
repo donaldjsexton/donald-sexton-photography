@@ -144,6 +144,30 @@
             })();
         </script>
     @endif
+    @php $clarityId = preg_match('/^[a-z0-9]{6,20}$/i', (string) config('services.clarity.id')) ? config('services.clarity.id') : null; @endphp
+    @if ($clarityId && ! request()->is('admin', 'admin/*', 'portal', 'portal/*', 'g/*'))
+        {{-- Microsoft Clarity: same lazy-load approach as GA4 (first interaction or 5s after load).
+             Off for admin, client portal and gallery share pages; form fields are masked
+             via data-clarity-mask on the forms. No-op unless CLARITY_ID is set. --}}
+        <script>
+            (function () {
+                var loaded = false;
+                var events = ['pointerdown', 'keydown', 'touchstart'];
+                function load() {
+                    if (loaded) { return; }
+                    loaded = true;
+                    events.forEach(function (name) { window.removeEventListener(name, load, true); });
+                    (function (c, l, a, r, i, t, y) {
+                        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+                        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+                        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+                    })(window, document, 'clarity', 'script', '{{ $clarityId }}');
+                }
+                events.forEach(function (name) { window.addEventListener(name, load, { capture: true, passive: true }); });
+                window.addEventListener('load', function () { window.setTimeout(load, 5000); });
+            })();
+        </script>
+    @endif
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
