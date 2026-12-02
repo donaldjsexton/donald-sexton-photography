@@ -74,6 +74,7 @@
         if (!s.started) { s.started = true; ev('form_start', f.id || f.getAttribute('action') || 'form'); }
         s.last = (el.name || el.id || el.type || 'field').slice(0, 60);
     }, true);
+    document.addEventListener('inquiry:step-complete', function (e) { ev('form_step', 'step_' + ((e.detail && e.detail.step) || '?')); });
     document.addEventListener('submit', function (e) {
         var s = formState(e.target); s.submitted = true;
         ev('form_submit', e.target.id || e.target.getAttribute('action') || 'form'); human = true; flush();

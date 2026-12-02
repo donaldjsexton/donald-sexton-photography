@@ -52,7 +52,7 @@ class InquiryController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
             'instagram_handle' => ['nullable', 'string', 'max:255'],
-            'event_type' => ['required', Rule::in(array_keys(Inquiry::eventTypeOptions()))],
+            'event_type' => ['nullable', Rule::in(array_keys(Inquiry::eventTypeOptions()))],
             'event_date' => ['nullable', 'date'],
             'venue_name' => ['nullable', 'string', 'max:255'],
             'venue_id' => ['nullable', 'integer', 'exists:venues,id'],

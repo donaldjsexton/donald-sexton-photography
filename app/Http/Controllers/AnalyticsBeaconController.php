@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  */
 class AnalyticsBeaconController extends Controller
 {
-    private const TYPES = ['tap', 'form_start', 'form_submit', 'form_abandon', 'outbound', 'js_error'];
+    private const TYPES = ['tap', 'form_start', 'form_step', 'form_submit', 'form_abandon', 'outbound', 'js_error'];
 
     public function __invoke(Request $request): Response
     {

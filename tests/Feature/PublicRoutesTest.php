@@ -1004,7 +1004,6 @@ HTML,
         $response->assertSee('id="primary_name-error"', false);
         $response->assertSee('aria-describedby="email-error"', false);
         $response->assertSee('id="email-error"', false);
-        $response->assertSee('aria-describedby="event_type-error"', false);
         $response->assertSee('class="field-error"', false);
     }
 

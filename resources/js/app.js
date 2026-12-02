@@ -1217,7 +1217,7 @@ if (multistepForm) {
             stepper.hidden = false;
         }
 
-        const showStep = (index) => {
+        const showStep = (index, userInitiated = false) => {
             steps.forEach((node) => {
                 const stepIndex = Number(node.dataset.step);
                 node.hidden = stepIndex !== index;
@@ -1237,7 +1237,8 @@ if (multistepForm) {
                 .find((node) => Number(node.dataset.step) === index)
                 ?.querySelector('input:not([type="hidden"]), textarea, select');
 
-            if (focusTarget && document.activeElement !== focusTarget) {
+            // Only move focus when the visitor navigates; never on page load.
+            if (userInitiated && focusTarget && document.activeElement !== focusTarget) {
                 setTimeout(() => focusTarget.focus({ preventScroll: false }), 50);
             }
 
@@ -1246,13 +1247,19 @@ if (multistepForm) {
                 event_label: `step_${index}`,
             });
 
-            if (!hasStarted) {
-                hasStarted = true;
-                gtag('event', 'inquiry_form_start', {
-                    event_category: 'inquiry',
-                });
-            }
         };
+
+        // "Start" means the visitor actually touched a field, not that the page loaded.
+        multistepForm.addEventListener('focusin', (event) => {
+            if (hasStarted || !event.target.matches?.('input, select, textarea')) {
+                return;
+            }
+
+            hasStarted = true;
+            gtag('event', 'inquiry_form_start', {
+                event_category: 'inquiry',
+            });
+        });
 
         const validateStep = (index) => {
             const step = steps.find((node) => Number(node.dataset.step) === index);
@@ -1296,13 +1303,15 @@ if (multistepForm) {
                 event_label: `step_${currentStep}`,
             });
 
+            document.dispatchEvent(new CustomEvent('inquiry:step-complete', { detail: { step: currentStep } }));
+
             currentStep = Math.min(currentStep + 1, steps.length);
-            showStep(currentStep);
+            showStep(currentStep, true);
         });
 
         backButton?.addEventListener('click', () => {
             currentStep = Math.max(currentStep - 1, 1);
-            showStep(currentStep);
+            showStep(currentStep, true);
         });
 
         multistepForm.addEventListener('submit', (event) => {
@@ -1331,7 +1340,7 @@ if (multistepForm) {
                 }
 
                 currentStep = steps.length;
-                showStep(currentStep);
+                showStep(currentStep, true);
             });
         }
 

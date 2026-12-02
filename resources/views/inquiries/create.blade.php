@@ -143,7 +143,7 @@
                         <div class="field-grid">
                             <label>
                                 What are you planning?
-                                <select name="event_type" id="event_type" required toolparamdescription="What kind of photography is needed." @error('event_type') aria-invalid="true" aria-describedby="event_type-error" @enderror>
+                                <select name="event_type" id="event_type" toolparamdescription="What kind of photography is needed." @error('event_type') aria-invalid="true" aria-describedby="event_type-error" @enderror>
                                     <option value="">Please choose…</option>
                                     @foreach (\App\Models\Inquiry::eventTypeOptions() as $value => $label)
                                         <option value="{{ $value }}" @selected(old('event_type', $prefill['event_type']) === $value)>{{ $label }}</option>
