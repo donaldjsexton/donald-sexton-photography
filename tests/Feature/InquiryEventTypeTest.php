@@ -44,6 +44,17 @@ class InquiryEventTypeTest extends TestCase
         $response->assertSee('Please choose', false);
     }
 
+    public function test_event_type_is_optional_on_the_form_and_in_validation(): void
+    {
+        $html = $this->get(route('inquiry.create'))->assertOk()->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<select[^>]*id="event_type"[^>]*required/', $html);
+
+        $payload = $this->inquiryPayload(['email' => 'notype@example.com']);
+        unset($payload['event_type']);
+        $this->post(route('inquiry.store'), $payload)->assertSessionHasNoErrors()->assertRedirect(route('inquiry.thank-you'));
+        $this->assertDatabaseHas('inquiries', ['email' => 'notype@example.com', 'event_type' => null]);
+    }
+
     public function test_the_public_form_rejects_a_type_outside_the_vocabulary(): void
     {
         $this->post(route('inquiry.store'), $this->inquiryPayload(['event_type' => 'quinceañera-ish']))
