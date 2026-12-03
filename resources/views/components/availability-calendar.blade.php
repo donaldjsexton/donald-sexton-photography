@@ -44,6 +44,11 @@
             <p class="availability__hint">Limited days still have some open time. Held days are penciled in. Booked and unavailable days can't be selected.</p>
         </div>
 
+        <div class="availability__selection" data-availability-selection hidden role="status">
+            <p class="availability__selection-text">Selected: <strong data-availability-selection-label></strong></p>
+            <button type="button" class="cta availability__selection-go" data-availability-continue>Continue</button>
+        </div>
+
         <noscript>
             <p class="availability__note">Send an inquiry and I'll check your date by hand.</p>
         </noscript>
