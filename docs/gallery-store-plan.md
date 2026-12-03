@@ -29,3 +29,8 @@ Gaps: share page is a bare grid (no lightbox, favorites, cart), no store tables,
 
 ## Risks
 Live API approval delay; Florida sales-tax treatment unverified; image quality not checked by WHCC so we warn in cart; edit links are credentials (do not store/log).
+
+## Addendum (second research pass, ~/desk/state/out/whcc_api.md)
+- Live orders have no hold step: build our own approval/confirm step before submit.
+- WHCC's FAQ says headless album flows are "not expected until December", so album options may open up soon. Ask integrations@whcc.com about ROES/PDF/JPG spread import.
+- Webhooks are signed (verify signature). Lowest-cost drop ship starts at $7.95 contiguous US, no minimum. Rate limits and formal API terms still unread.
