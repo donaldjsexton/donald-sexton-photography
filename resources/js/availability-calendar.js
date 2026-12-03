@@ -112,7 +112,37 @@ if (root) {
         }
     };
 
+    const selection = root.querySelector('[data-availability-selection]');
+    const selectionLabel = root.querySelector('[data-availability-selection-label]');
+    const shortLabel = (iso) => new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+    }).format(new Date(`${iso}T12:00:00Z`));
+
+    const paintSelectionBar = () => {
+        if (!selection || !selectionLabel) {
+            return;
+        }
+
+        selection.hidden = !selectedDate;
+
+        if (selectedDate) {
+            selectionLabel.textContent = shortLabel(selectedDate);
+        }
+    };
+
+    root.querySelector('[data-availability-continue]')?.addEventListener('click', () => {
+        const target = document.querySelector('[data-form-stepper]') || dateInput;
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        const firstField = document.querySelector('[data-multistep-form] [data-step]:not([hidden]) input:not([type="hidden"]):not([type="date"]), [data-multistep-form] [data-step]:not([hidden]) textarea');
+        window.setTimeout(() => firstField?.focus({ preventScroll: true }), 450);
+    });
+
     const paintSelection = () => {
+        paintSelectionBar();
         grid.querySelectorAll('[data-date]').forEach((button) => {
             const selected = button.dataset.date === selectedDate && selectable.has(button.dataset.status);
             button.classList.toggle('is-selected', selected);

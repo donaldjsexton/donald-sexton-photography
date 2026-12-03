@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Check Your Wedding Date')
+@php
+    // Portrait / mini-session visitors (arriving from a portrait page or ?type=portrait) get neutral wording.
+    $neutralCopy = request()->query('type') === 'portrait'
+        || str_contains((string) parse_url((string) request()->headers->get('referer'), PHP_URL_PATH), 'portrait');
+@endphp
+@section('title', $neutralCopy ? 'Check Your Date' : 'Check Your Wedding Date')
 @section('meta_description', 'Share your date and venue and I will reply personally to confirm availability for your Tampa Bay wedding, elopement, or portrait session.')
 
 @php
