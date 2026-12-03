@@ -34,3 +34,8 @@ Live API approval delay; Florida sales-tax treatment unverified; image quality n
 - Live orders have no hold step: build our own approval/confirm step before submit.
 - WHCC's FAQ says headless album flows are "not expected until December", so album options may open up soon. Ask integrations@whcc.com about ROES/PDF/JPG spread import.
 - Webhooks are signed (verify signature). Lowest-cost drop ship starts at $7.95 contiguous US, no minimum. Rate limits and formal API terms still unread.
+
+## Correction after Donald's pointer (album + editor hand-off docs, read in full)
+- Our own spread layout IS possible as a front end: the editor accepts designs as images, one per spread (single pages for hardcover/softcover books). So we can build the layout UI, export each spread as a JPG, and send them in.
+- Limits: images land in the editor's photo pool, not placed on spreads. The editor's Autofill Spreads places them into empty spreads; the client confirms in WHCC's editor, which is also the only place the finished album is confirmed. No PDF import, no API to read the finished design, we can't set spread count at create (editor adds spreads), and a finished album is signalled only by the redirect back (%EDITOR_ID% token), then calculate + submit (unfinished albums are rejected at submit).
+- So: our layout tool -> spread JPGs -> editor (hidePricing, disableUploads, markupPercent as needed) -> client approves -> redirect back -> we price, charge, submit. Open question for WHCC: can spreads be auto-placed 1:1? (Autofill Spreads suggests yes.) Test on the stage key before designing the layout tool.
