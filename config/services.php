@@ -69,4 +69,11 @@ return [
         'auto_seo' => env('ANTHROPIC_AUTO_SEO', false),
     ],
 
+    'whcc' => [
+        // Bearer API key (stage key for test, live key later). Env only, never committed.
+        'key' => env('WHCC_API_KEY'),
+        'base_url' => env('WHCC_BASE_URL', 'https://apis-stage.whcc.com/api'),
+        'version' => env('WHCC_API_VERSION', '2026-10'),
+    ],
+
 ];
