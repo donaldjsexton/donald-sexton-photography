@@ -187,7 +187,7 @@
             @if ($storeEnabled)
                 <div class="scrim" id="scrim"></div>
                 <section class="sheet picker" id="picker" role="dialog" aria-modal="true" aria-label="Choose a print">
-                    <header><h2>Choose a print</h2><button type="button" id="pickerClose" aria-label="Close">&times;</button></header>
+                    <header><h2 id="pickerTitle">Choose a print</h2><button type="button" id="pickerClose" aria-label="Close">&times;</button></header>
                     <div class="body" id="pickerBody"></div>
                 </section>
                 <aside class="sheet drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your cart">
@@ -284,6 +284,7 @@
             </script>
 
             @if ($storeEnabled)
+            @include('galleries.partials.store-preview')
             <script>
             (function () {
                 var base = @json(url('/g/'.$token.'/store'));
@@ -346,24 +347,19 @@
                     body.textContent = '';
                     body.appendChild(el('p', 'fine', 'Loading prints…'));
                     openSheet(picker);
+                    var tile = Array.prototype.filter.call(document.querySelectorAll('.tile'), function (t) { return t.dataset.id === photoId; })[0];
                     api('GET', '/p/' + photoId + '/products').then(function (data) {
                         body.textContent = '';
                         if (!data.products.length) { body.appendChild(el('p', 'empty', 'No prints are available for this gallery yet.')); return; }
-                        var group = null;
-                        data.products.forEach(function (p) {
-                            if (p.group !== group) { group = p.group; body.appendChild(el('div', 'grp', p.group_label)); }
-                            var b = el('button', 'prod'); b.type = 'button';
-                            var nm = el('span', 'nm', p.label);
-                            if (p.warning) nm.appendChild(el('small', null, p.warning));
-                            b.appendChild(nm);
-                            b.appendChild(el('span', 'pr', money(p.price_cents)));
-                            b.appendChild(el('span', 'add', 'Add'));
-                            b.addEventListener('click', function () {
-                                api('POST', '/cart/items', { photo: activePhoto, product: p.id, quantity: 1 }).then(function (next) {
+                        StoreUI.open(body, data, {
+                            photoUrl: tile ? tile.dataset.src : '',
+                            money: money,
+                            setTitle: function (t) { $('pickerTitle').textContent = t; },
+                            add: function (p, crop, frameColor) {
+                                return api('POST', '/cart/items', { photo: activePhoto, product: p.id, quantity: 1, crop: crop, frame_color: frameColor }).then(function (next) {
                                     apply(next); toast(p.label + ' added to cart');
-                                }).catch(function () { toast('Could not add to cart.'); });
-                            });
-                            body.appendChild(b);
+                                }, function (e) { toast('Could not add to cart.'); throw e; });
+                            }
                         });
                     }).catch(function () { body.textContent = ''; body.appendChild(el('p', 'empty', 'Prints could not be loaded. Please try again.')); });
                 }

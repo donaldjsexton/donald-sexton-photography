@@ -105,6 +105,49 @@ class GalleryStoreTest extends TestCase
         $this->assertSame(3000, StoreOrder::query()->first()->subtotal_cents);
     }
 
+    public function test_products_expose_dimensions_and_cart_stores_crop_and_frame_color(): void
+    {
+        ['token' => $token, 'photo' => $photo] = $this->makeShared(true, ['width' => 6000, 'height' => 4000]);
+        $framed = StoreProduct::factory()->create(['label' => '16x20 Framed', 'whcc_attributes' => ['size' => '16x20', 'group' => 'framed'], 'wholesale_cost_cents' => 5000]);
+
+        $json = $this->getJson(route('galleries.share.store.products', [$token->token, $photo->uuid]))->assertOk()->json();
+        $this->assertSame(['width' => 6000, 'height' => 4000], $json['photo']);
+        $this->assertSame(16, (int) $json['products'][0]['width_in']);
+        $this->assertSame(20, (int) $json['products'][0]['height_in']);
+
+        $crop = ['x' => 0.4, 'y' => 0.5, 'zoom' => 1.5];
+        $url = route('galleries.share.store.cart.add', $token->token);
+        $cart = $this->postJson($url, ['photo' => $photo->uuid, 'product' => $framed->id, 'crop' => $crop, 'frame_color' => 'walnut'])
+            ->assertOk()->json();
+        $this->assertEquals($crop, $cart['items'][0]['crop']);
+        $this->assertSame('walnut', $cart['items'][0]['frame_color']);
+
+        // Same crop merges; a different crop is its own line.
+        $this->postJson($url, ['photo' => $photo->uuid, 'product' => $framed->id, 'crop' => $crop, 'frame_color' => 'walnut'])->assertJsonPath('count', 2);
+        $this->postJson($url, ['photo' => $photo->uuid, 'product' => $framed->id, 'crop' => ['x' => 0.5, 'y' => 0.5, 'zoom' => 1], 'frame_color' => 'black'])
+            ->assertJsonCount(2, 'items');
+    }
+
+    public function test_cart_rejects_invalid_crop_and_frame_color(): void
+    {
+        ['token' => $token, 'photo' => $photo] = $this->makeShared(true);
+        $product = StoreProduct::factory()->create();
+        $url = route('galleries.share.store.cart.add', $token->token);
+
+        $this->postJson($url, ['photo' => $photo->uuid, 'product' => $product->id, 'crop' => ['x' => 2, 'y' => 0.5, 'zoom' => 1]])->assertUnprocessable();
+        $this->postJson($url, ['photo' => $photo->uuid, 'product' => $product->id, 'crop' => ['x' => 0.5, 'y' => 0.5, 'zoom' => 99]])->assertUnprocessable();
+        $this->postJson($url, ['photo' => $photo->uuid, 'product' => $product->id, 'frame_color' => 'neon'])->assertUnprocessable();
+    }
+
+    public function test_cart_add_without_crop_still_works(): void
+    {
+        ['token' => $token, 'photo' => $photo] = $this->makeShared(true);
+        $product = StoreProduct::factory()->create();
+
+        $this->postJson(route('galleries.share.store.cart.add', $token->token), ['photo' => $photo->uuid, 'product' => $product->id])
+            ->assertOk()->assertJsonPath('items.0.crop', null);
+    }
+
     public function test_cart_rejects_photos_and_products_outside_the_gallery_or_inactive(): void
     {
         ['token' => $token] = $this->makeShared(true);

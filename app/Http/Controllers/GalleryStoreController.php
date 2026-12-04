@@ -52,9 +52,14 @@ class GalleryStoreController extends Controller
             ->map(function (StoreProduct $product) use ($model): array {
                 $check = $this->resolution->checkForProduct($model->width, $model->height, $product);
 
+                $size = $product->sizeInches();
+
                 return [
                     'id' => $product->id,
+                    'width_in' => $size[0] ?? null,
+                    'height_in' => $size[1] ?? null,
                     'label' => $product->label,
+                    'category' => $product->category,
                     'group' => $product->whcc_attributes['group'] ?? 'other',
                     'group_label' => CuratedCatalog::GROUP_LABELS[$product->whcc_attributes['group'] ?? ''] ?? 'Other',
                     'price_cents' => $this->prices->retailCents($product),
@@ -65,7 +70,10 @@ class GalleryStoreController extends Controller
             ->sortBy(fn (array $row) => [array_search($row['group'], array_keys(CuratedCatalog::GROUP_LABELS), true), $row['price_cents']])
             ->values();
 
-        return response()->json(['products' => $products]);
+        return response()->json([
+            'photo' => ['width' => $model->width, 'height' => $model->height],
+            'products' => $products,
+        ]);
     }
 
     public function addItem(Request $request, string $token): JsonResponse
@@ -76,6 +84,11 @@ class GalleryStoreController extends Controller
             'photo' => ['required', 'string'],
             'product' => ['required', 'integer'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:'.GalleryCart::MAX_QUANTITY],
+            'crop' => ['nullable', 'array:x,y,zoom'],
+            'crop.x' => ['required_with:crop', 'numeric', 'between:0,1'],
+            'crop.y' => ['required_with:crop', 'numeric', 'between:0,1'],
+            'crop.zoom' => ['required_with:crop', 'numeric', 'between:1,10'],
+            'frame_color' => ['nullable', 'string', 'in:black,white,walnut'],
         ]);
 
         $photo = $this->photoWithin($gallery, $data['photo']);
@@ -85,7 +98,10 @@ class GalleryStoreController extends Controller
             ->findOrFail($data['product']);
 
         $order = $this->cart->findOrCreate($request->session(), $gallery);
-        $this->cart->add($order, $photo, $product, (int) ($data['quantity'] ?? 1));
+        $crop = isset($data['crop'])
+            ? ['x' => round((float) $data['crop']['x'], 4), 'y' => round((float) $data['crop']['y'], 4), 'zoom' => round((float) $data['crop']['zoom'], 3)]
+            : null;
+        $this->cart->add($order, $photo, $product, (int) ($data['quantity'] ?? 1), $crop, $data['frame_color'] ?? null);
 
         return $this->cartResponse($request, $shareToken, $gallery);
     }
