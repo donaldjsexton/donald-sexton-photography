@@ -20,6 +20,8 @@ class StoreOrderItem extends Model
         'unit_price_cents',
         'whcc_configured_product_id',
         'resolution_warning',
+        'crop',
+        'frame_color',
     ];
 
     protected function casts(): array
@@ -27,6 +29,7 @@ class StoreOrderItem extends Model
         return [
             'quantity' => 'integer',
             'unit_price_cents' => 'integer',
+            'crop' => 'array',
         ];
     }
 

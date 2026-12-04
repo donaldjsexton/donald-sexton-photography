@@ -47,12 +47,17 @@ class GalleryCart
         return $order;
     }
 
-    public function add(StoreOrder $order, Photo $photo, StoreProduct $product, int $quantity): StoreOrderItem
+    /**
+     * @param  array{x: float, y: float, zoom: float}|null  $crop
+     */
+    public function add(StoreOrder $order, Photo $photo, StoreProduct $product, int $quantity, ?array $crop = null, ?string $frameColor = null): StoreOrderItem
     {
         $quantity = max(1, min(self::MAX_QUANTITY, $quantity));
         $check = $this->resolution->checkForProduct($photo->width, $photo->height, $product);
 
-        $item = $order->items()->where('photo_id', $photo->id)->where('store_product_id', $product->id)->first();
+        $item = $order->items()->where('photo_id', $photo->id)->where('store_product_id', $product->id)
+            ->get()
+            ->first(fn (StoreOrderItem $line) => $line->crop == $crop && $line->frame_color === $frameColor);
 
         if ($item !== null) {
             $item->quantity = min(self::MAX_QUANTITY, $item->quantity + $quantity);
@@ -64,6 +69,8 @@ class GalleryCart
                 'store_product_id' => $product->id,
                 'quantity' => $quantity,
                 'unit_price_cents' => $this->prices->retailCents($product),
+                'crop' => $crop,
+                'frame_color' => $frameColor,
                 'resolution_warning' => in_array($check['status'], [ResolutionChecker::STATUS_LOW, ResolutionChecker::STATUS_ACCEPTABLE], true) ? $check['status'] : null,
             ]);
         }
@@ -112,6 +119,8 @@ class GalleryCart
                 'unit_cents' => $item->unit_price_cents,
                 'line_cents' => $item->quantity * $item->unit_price_cents,
                 'warning' => $check['warning'],
+                'crop' => $item->crop,
+                'frame_color' => $item->frame_color,
             ];
         })->values()->all();
 
