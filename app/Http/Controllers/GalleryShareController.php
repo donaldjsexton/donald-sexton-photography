@@ -39,11 +39,18 @@ class GalleryShareController extends Controller
             ]);
         }
 
+        $gallery = $this->galleryFor($shareToken);
+        $photos = $this->photosFor($shareToken);
+        $heroPhoto = $gallery?->coverPhoto ?? $photos->first();
+
         return view('galleries.share', [
             'token' => $shareToken->token,
             'title' => $this->titleFor($shareToken),
-            'photos' => $this->photosFor($shareToken),
+            'photos' => $photos,
             'downloadsLocked' => $this->downloadsLockedFor($shareToken),
+            'storeEnabled' => (bool) $gallery?->store_enabled,
+            'heroPhoto' => $heroPhoto !== null && $photos->contains('id', $heroPhoto->id) ? $heroPhoto : $photos->first(),
+            'heroDate' => $gallery?->bookedJob?->event_date ?? $gallery?->created_at,
         ]);
     }
 
@@ -178,17 +185,20 @@ class GalleryShareController extends Controller
         abort_if($gallery?->downloadsLocked() ?? false, 403);
     }
 
-    private function downloadsLockedFor(ShareToken $shareToken): bool
+    private function galleryFor(ShareToken $shareToken): ?Gallery
     {
         $shareable = $shareToken->shareable;
 
-        $gallery = match (true) {
+        return match (true) {
             $shareable instanceof Gallery => $shareable,
             $shareable instanceof Album => $shareable->gallery,
             default => null,
         };
+    }
 
-        return $gallery?->downloadsLocked() ?? false;
+    private function downloadsLockedFor(ShareToken $shareToken): bool
+    {
+        return $this->galleryFor($shareToken)?->downloadsLocked() ?? false;
     }
 
     private function titleFor(ShareToken $shareToken): string

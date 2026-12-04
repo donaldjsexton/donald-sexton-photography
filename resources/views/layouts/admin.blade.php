@@ -42,6 +42,7 @@
                     ['label' => 'Pages', 'href' => route('admin.pages.index'), 'patterns' => ['admin.pages.*']],
                     ['label' => 'Media', 'href' => route('admin.media.index'), 'patterns' => ['admin.media.*']],
                     ['label' => 'Galleries', 'href' => route('admin.galleries.index'), 'patterns' => ['admin.galleries.*']],
+                    ['label' => 'Print Store', 'href' => route('admin.store.products.index'), 'patterns' => ['admin.store.*']],
                 ],
             ],
             [

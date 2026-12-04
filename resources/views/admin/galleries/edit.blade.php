@@ -50,6 +50,10 @@
                 <input type="checkbox" name="requires_payment" value="1" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500" @checked($gallery->requires_payment)>
                 Require the balance to be paid before full-resolution downloads
             </label>
+            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input type="checkbox" name="store_enabled" value="1" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500" @checked($gallery->store_enabled)>
+                Enable the print store on the share page (Buy prints)
+            </label>
             @if ($gallery->password)
                 <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <input type="checkbox" name="remove_password" value="1" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500"> Remove password protection

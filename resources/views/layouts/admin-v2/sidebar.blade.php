@@ -22,6 +22,7 @@
                 ['label' => 'Pages', 'icon' => 'document-duplicate', 'href' => route('admin.pages.index'), 'patterns' => ['admin.pages.*']],
                 ['label' => 'Media', 'icon' => 'photo', 'href' => route('admin.media.index'), 'patterns' => ['admin.media.*']],
                 ['label' => 'Galleries', 'icon' => 'building-storefront', 'href' => route('admin.galleries.index'), 'patterns' => ['admin.galleries.*']],
+                ['label' => 'Print Store', 'icon' => 'building-storefront', 'href' => route('admin.store.products.index'), 'patterns' => ['admin.store.*']],
             ],
         ],
         [

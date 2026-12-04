@@ -33,6 +33,7 @@ class Gallery extends Model
         'description',
         'visibility',
         'requires_payment',
+        'store_enabled',
         'password',
         'cover_photo_id',
     ];
@@ -45,6 +46,7 @@ class Gallery extends Model
     {
         return [
             'requires_payment' => 'boolean',
+            'store_enabled' => 'boolean',
             'password' => 'hashed',
         ];
     }

@@ -27,13 +27,16 @@ use App\Http\Controllers\Admin\PushSubscriptionController as AdminPushSubscripti
 use App\Http\Controllers\Admin\QuestionnaireController as AdminQuestionnaireController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SquareOAuthController as AdminSquareOAuthController;
+use App\Http\Controllers\Admin\StoreProductController as AdminStoreProductController;
 use App\Http\Controllers\Admin\VenueController as AdminVenueController;
 use App\Http\Controllers\Admin\WeddingStoryController as AdminWeddingStoryController;
+use App\Http\Controllers\AnalyticsBeaconController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\ContractPublicController;
 use App\Http\Controllers\GalleryEmbedController;
 use App\Http\Controllers\GalleryShareController;
+use App\Http\Controllers\GalleryStoreController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\InvoicePublicController;
@@ -271,9 +274,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/galleries/{gallery}/albums/{album}/photos/upload', [AdminGalleryAlbumController::class, 'uploadPhotos'])->name('galleries.albums.photos.upload');
         Route::delete('/galleries/{gallery}/albums/{album}/photos/{photo}', [AdminGalleryAlbumController::class, 'destroyPhoto'])->name('galleries.albums.photos.destroy');
 
+        Route::get('/store/products', [AdminStoreProductController::class, 'index'])->name('store.products.index');
+        Route::put('/store/products/{product}', [AdminStoreProductController::class, 'update'])->name('store.products.update');
+
         Route::post('/galleries/{gallery}/shares', [AdminGalleryShareLinkController::class, 'store'])->name('galleries.shares.store');
         Route::delete('/galleries/{gallery}/shares/{shareToken}', [AdminGalleryShareLinkController::class, 'destroy'])->name('galleries.shares.destroy');
-
 
         Route::get('/logs', [AdminLogController::class, 'index'])->name('logs.index');
 
@@ -282,7 +287,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 Route::get('/', HomeController::class)->name('home')->withoutMiddleware($statelessBotMiddleware)->middleware(CachePublicResponses::class);
 
-Route::post('/a/t', \App\Http\Controllers\AnalyticsBeaconController::class)
+Route::post('/a/t', AnalyticsBeaconController::class)
     ->name('analytics.beacon')
     ->withoutMiddleware($statelessBotMiddleware)
     ->middleware('throttle:120,1');
@@ -342,6 +347,12 @@ Route::prefix('g')->name('galleries.share.')->group(function () {
     Route::get('/{token}/download', [GalleryShareController::class, 'downloadAll'])->name('download');
     Route::get('/{token}/p/{photo}', [GalleryShareController::class, 'photo'])->name('photo');
     Route::get('/{token}/p/{photo}/download', [GalleryShareController::class, 'downloadPhoto'])->name('photo.download');
+
+    Route::get('/{token}/store/cart', [GalleryStoreController::class, 'cart'])->name('store.cart');
+    Route::get('/{token}/store/p/{photo}/products', [GalleryStoreController::class, 'products'])->name('store.products');
+    Route::post('/{token}/store/cart/items', [GalleryStoreController::class, 'addItem'])->name('store.cart.add');
+    Route::patch('/{token}/store/cart/items/{item}', [GalleryStoreController::class, 'updateItem'])->name('store.cart.update');
+    Route::delete('/{token}/store/cart/items/{item}', [GalleryStoreController::class, 'removeItem'])->name('store.cart.remove');
 });
 
 Route::middleware('signed')->group(function () {
