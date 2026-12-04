@@ -18,7 +18,7 @@
 </head>
 <body class="gallery-page @yield('body_class')">
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    @include('partials.site-header')
+    @include('partials.gallery-header')
 
     <main class="site-main" id="main-content" tabindex="-1">
         @yield('content')
@@ -26,9 +26,9 @@
 
     @include('partials.site-footer')
     <script>
-        // Keep the action bar pinned directly under the (condensing) site header.
+        // Keep the action bar pinned directly under the sticky gallery header.
         (function () {
-            var header = document.querySelector('.site-header');
+            var header = document.querySelector('.gallery-header');
             if (!header) { return; }
             function sync() { document.documentElement.style.setProperty('--gallery-header-h', header.offsetHeight + 'px'); }
             sync();

@@ -5,8 +5,8 @@ window.StoreUI = (function () {
     var COLORS = { black: { name: 'Black', c: '#1d1b1a' }, white: { name: 'White', c: '#f3f0ea' }, walnut: { name: 'Walnut', c: '#5b3a26' } };
     var KINDS = { small_prints: 'print', large_prints: 'print', framed: 'framed', canvas: 'canvas', metal: 'metal', acrylic: 'acrylic' };
     var PRINT_GROUPS = { small_prints: 1, large_prints: 1 };
-    /* Wall scene, in inches. The sofa is 84in wide, so everything on screen is to scale. */
-    var ROOM_W = 132, ROOM_H = 110, FLOOR_Y = 98, SOFA_W = 84, SOFA_H = 36, SOFA_CX = 66, HANG_CENTER = 57, SOFA_CLEAR = 8;
+    /* Wall scene, in inches, cropped tight around the sofa (x from ROOM_X0, y from ROOM_Y0). The sofa is 84in wide, so everything on screen is to scale. */
+    var ROOM_X0 = 22, ROOM_Y0 = 14, ROOM_W = 88, ROOM_H = 86, FLOOR_Y = 98, SOFA_W = 84, SOFA_H = 36, SOFA_CX = 66, HANG_CENTER = 57, SOFA_CLEAR = 8;
     var SOFA_TOP_ABOVE_FLOOR = 33;
     var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -92,13 +92,6 @@ window.StoreUI = (function () {
             '<rect x="6" y="30" width="3" height="5" fill="#4a3a2c"/><rect x="75" y="30" width="3" height="5" fill="#4a3a2c"/>';
         return s;
     }
-    function plant() {
-        var s = document.createElementNS(SVGNS, 'svg');
-        s.setAttribute('viewBox', '0 0 14 44');
-        s.innerHTML = '<path d="M7 30 C2 22 3 12 7 2 C11 12 12 22 7 30Z" fill="#6f8a64"/><path d="M7 30 C0 26 0 18 2 14 C6 18 8 24 7 30Z" fill="#82a074"/><path d="M7 30 C14 25 14 17 12 13 C8 18 6 24 7 30Z" fill="#5f7a55"/><path d="M2 30 H12 L11 43 H3Z" fill="#d9cdbb"/>';
-        return s;
-    }
-
     /* Room with the product hung at true scale. Redraws on resize. */
     function wallScene(host, opt) {
         var room = el('div', 'sp-room');
@@ -107,17 +100,21 @@ window.StoreUI = (function () {
             var W = host.clientWidth; if (!W) return;
             var P = W / ROOM_W;
             room.textContent = '';
-            room.style.height = px(ROOM_H * P);
-            var floor = el('div', 'floor'); floor.style.height = px((ROOM_H - FLOOR_Y) * P); floor.style.setProperty('--plank', px(14 * P)); room.appendChild(floor);
-            var base = el('div', 'base'); base.style.top = px((FLOOR_Y - 5) * P); base.style.height = px(5 * P); room.appendChild(base);
-            var s = sofa(); s.style.width = px(SOFA_W * P); s.style.height = px(SOFA_H * P); s.style.left = px((SOFA_CX - SOFA_W / 2) * P); s.style.top = px((FLOOR_Y + 3 - SOFA_H) * P);
-            room.appendChild(s);
-            var pl = plant(); pl.style.width = px(14 * P); pl.style.height = px(44 * P); pl.style.left = px(113 * P); pl.style.top = px((FLOOR_Y + 3 - 44) * P); room.appendChild(pl);
             var made = product({ kind: opt.kind, art: opt.art, ppi: P, url: opt.url, photo: opt.photo, crop: opt.crop, color: opt.color });
             var maxBottom = FLOOR_Y - SOFA_TOP_ABOVE_FLOOR - SOFA_CLEAR;
             var cy = Math.min(FLOOR_Y - HANG_CENTER, maxBottom - made.h / 2);
+            var top = Math.max(2, cy - made.h / 2);
+            /* Start the view just above the artwork, and cap its height so the print stays large. */
+            var y0 = clamp(top - 6, 0, 40);
+            var visH = Math.min((ROOM_Y0 + ROOM_H - y0) * P, Math.max(260, window.innerHeight * 0.56));
+            room.style.height = px(visH);
+            var X = function (v) { return px((v - ROOM_X0) * P); }, Y = function (v) { return px((v - y0) * P); };
+            var floor = el('div', 'floor'); floor.style.height = px((ROOM_Y0 + ROOM_H - FLOOR_Y) * P); floor.style.top = Y(FLOOR_Y); floor.style.bottom = 'auto'; floor.style.setProperty('--plank', px(14 * P)); room.appendChild(floor);
+            var base = el('div', 'base'); base.style.top = Y(FLOOR_Y - 5); base.style.height = px(5 * P); room.appendChild(base);
+            var s = sofa(); s.style.width = px(SOFA_W * P); s.style.height = px(SOFA_H * P); s.style.left = X(SOFA_CX - SOFA_W / 2); s.style.top = Y(FLOOR_Y + 3 - SOFA_H);
+            room.appendChild(s);
             made.el.style.position = 'absolute';
-            made.el.style.left = px((SOFA_CX - made.w / 2) * P); made.el.style.top = px(Math.max(2, cy - made.h / 2) * P);
+            made.el.style.left = X(SOFA_CX - made.w / 2); made.el.style.top = Y(top);
             room.appendChild(made.el);
         }
         draw();
@@ -157,9 +154,30 @@ window.StoreUI = (function () {
             });
         }
 
+        /* Effective dpi if the photo fills the print with no extra zoom. */
+        function dpiAt(p) {
+            if (!photo || !photo.width || !photo.height) return null;
+            var art = artSize(p, photo), v = view(photo, art.w / art.h, { x: 0.5, y: 0.5, zoom: 1 });
+            return Math.floor(photo.width * v.fw / art.w);
+        }
+        /* One clear message for shape-crop and low-resolution cases. */
+        function fitMessage(shapeCropped, dpi, tip) {
+            var low = dpi !== null && dpi < MIN_PPI;
+            if (shapeCropped && low) return 'This size crops the edges of your photo and is only ' + dpi + ' dpi, so the print may look soft. ' + tip;
+            if (low) return 'Low resolution: only ' + dpi + ' dpi at this size, so the print may look soft. ' + tip;
+            if (shapeCropped) return 'This size has a different shape than your photo, so the edges are cropped.';
+            return '';
+        }
+        /* Largest size that does not trigger a low-resolution warning; smallest size if none qualifies. */
+        function bestFit(list) {
+            var best = -1;
+            list.forEach(function (q, i) { var d = dpiAt(q); if (d === null || d >= MIN_PPI) best = i; });
+            return best < 0 ? 0 : best;
+        }
+
         function showProduct(g) {
             var list = byGroup[g];
-            var S = { idx: Math.floor((list.length - 1) / 2), color: 'black', tab: 'preview', crop: { x: 0.5, y: 0.5, zoom: 1 }, ar: null };
+            var S = { idx: bestFit(list), color: 'black', tab: 'preview', crop: { x: 0.5, y: 0.5, zoom: 1 }, ar: null };
             ctx.setTitle(list[0].group_label);
 
             function render() {
@@ -189,11 +207,12 @@ window.StoreUI = (function () {
                     var L0 = layout(kind, art);
                     body.appendChild(txt('p', 'sp-scale', 'Shown to scale: ' + inch(L0.w) + ' × ' + inch(L0.h) + ' in overall, on a 7 ft sofa.'));
                 } else {
-                    var L = layout(kind, art), sw = stage.clientWidth - 40, sh = stage.clientHeight - 40;
+                    var L = layout(kind, art), sw = stage.clientWidth - 24, sh = stage.clientHeight - 24;
                     var ppi = Math.min(sw / L.w, sh / L.h);
                     stage.appendChild(product({ kind: kind, art: art, ppi: ppi, url: ctx.photoUrl, photo: photo, crop: S.crop, color: S.color }).el);
                 }
                 if (cropped) stage.appendChild(txt('span', 'sp-badge', 'Cropped'));
+                var warnHost = el('div'); body.appendChild(warnHost);
 
                 if (kind === 'framed') {
                     body.appendChild(txt('div', 'sp-lbl', 'Frame color'));
@@ -218,11 +237,9 @@ window.StoreUI = (function () {
 
                 var v = view(photo, ar, S.crop);
                 var ppiEff = photo && photo.width ? Math.floor(photo.width * v.fw / art.w) : null;
-                var warns = [];
-                if (cropped && S.crop.zoom <= 1.001) warns.push('This size has a different shape than your photo, so the edges are cropped.');
-                if (ppiEff !== null && ppiEff < MIN_PPI) warns.push('Low resolution: only ' + ppiEff + ' dpi at this size and crop; the print may look soft. Try a smaller size.');
-                else if (p.warning && S.crop.zoom <= 1.001) warns.push(p.warning);
-                warns.forEach(function (w) { body.appendChild(txt('p', 'sp-warn', w)); });
+                var msg = fitMessage(cropped && S.crop.zoom <= 1.001, ppiEff, 'Try a smaller size or adjust the crop.');
+                if (!msg && p.warning && S.crop.zoom <= 1.001) msg = p.warning;
+                if (msg) warnHost.appendChild(txt('p', 'sp-warn', msg));
 
                 var cropBtn = txt('button', 'cta-secondary gallery-btn', 'Crop'); cropBtn.type = 'button';
                 cropBtn.addEventListener('click', function () { openCrop(ar, S.crop, function (c) { S.crop = c; render(); }, art.w); });
@@ -272,10 +289,9 @@ window.StoreUI = (function () {
                 win.style.width = px(v.fw * sw); win.style.height = px(v.fh * sh);
                 var shapeDiff = Math.abs(pa - ar) > 0.02;
                 var ppiEff = photo && photo.width ? Math.floor(photo.width * v.fw / artW) : null;
-                var msgs = [];
-                if (shapeDiff || c.zoom > 1.001) msgs.push('Cropped: the faded area will not be printed.');
-                if (ppiEff !== null && ppiEff < MIN_PPI) msgs.push('Low resolution: ' + ppiEff + ' dpi at this crop; the print may look soft.');
-                warn.textContent = msgs.join(' ');
+                var m = fitMessage(shapeDiff || c.zoom > 1.001, ppiEff, 'Zoom out for a sharper print.');
+                warn.textContent = m;
+                var msgs = m ? [m] : [];
                 warn.style.display = msgs.length ? '' : 'none';
             }
             slider.addEventListener('input', function () { c.zoom = parseFloat(slider.value); paint(); });
