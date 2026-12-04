@@ -43,6 +43,7 @@ class GalleryShareController extends Controller
             'token' => $shareToken->token,
             'title' => $this->titleFor($shareToken),
             'photos' => $this->photosFor($shareToken),
+            'downloadsLocked' => $this->downloadsLockedFor($shareToken),
         ]);
     }
 
@@ -175,6 +176,19 @@ class GalleryShareController extends Controller
         };
 
         abort_if($gallery?->downloadsLocked() ?? false, 403);
+    }
+
+    private function downloadsLockedFor(ShareToken $shareToken): bool
+    {
+        $shareable = $shareToken->shareable;
+
+        $gallery = match (true) {
+            $shareable instanceof Gallery => $shareable,
+            $shareable instanceof Album => $shareable->gallery,
+            default => null,
+        };
+
+        return $gallery?->downloadsLocked() ?? false;
     }
 
     private function titleFor(ShareToken $shareToken): string
