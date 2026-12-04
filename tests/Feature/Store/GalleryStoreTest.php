@@ -45,7 +45,7 @@ class GalleryStoreTest extends TestCase
             ->assertSee('Buy prints')
             ->assertSee('id="cartOpen"', escape: false)
             ->assertSee('Checkout coming soon')
-            ->assertSee('class="buy"', escape: false);
+            ->assertSee('class="gallery-tile__buy"', escape: false);
     }
 
     public function test_hero_shows_title_and_date(): void
@@ -54,7 +54,7 @@ class GalleryStoreTest extends TestCase
 
         $this->get(route('galleries.share.show', $token->token))
             ->assertOk()
-            ->assertSee('class="hero', escape: false)
+            ->assertSee('class="gallery-hero', escape: false)
             ->assertSee($gallery->title)
             ->assertSee($gallery->created_at->format('F j, Y'));
     }

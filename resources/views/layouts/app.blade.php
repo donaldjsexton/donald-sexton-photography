@@ -177,56 +177,13 @@
 </head>
 <body class="@yield('body_class')">
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header" data-nav-root>
-        <div class="site-header__bar">
-            <div class="brand-lockup">
-                <strong class="brand-mark"><a href="{{ route('home') }}">Donald Sexton Photography</a></strong>
-                <span class="brand-note">Calm wedding photography for Clearwater, Tampa, and beyond.</span>
-            </div>
-            <button
-                class="site-nav__toggle"
-                type="button"
-                aria-label="Menu"
-                aria-expanded="false"
-                aria-controls="site-nav"
-                data-nav-toggle
-            >
-                <span class="site-nav__toggle-lines" aria-hidden="true">
-                    <span></span>
-                    <span></span>
-                </span>
-            </button>
-            <nav class="site-nav" id="site-nav" data-nav-panel>
-                <a href="{{ route('weddings.index') }}">Weddings</a>
-                <a href="{{ route('collections.index') }}">Collections</a>
-                <a href="{{ route('journal.index') }}">Journal</a>
-                <a href="{{ route('inquiry.create') }}">Check Availability</a>
-            </nav>
-        </div>
-    </header>
+    @include('partials.site-header')
 
     <main class="site-main" id="main-content" tabindex="-1">
         @yield('content')
     </main>
 
-    <footer class="site-footer">
-        <nav class="shell site-footer__nav" aria-label="Footer">
-            <a href="{{ route('weddings.index') }}">Weddings</a>
-            <a href="{{ route('collections.index') }}">Collections</a>
-            <a href="{{ route('journal.index') }}">Journal</a>
-            <a href="{{ route('inquiry.create') }}">Inquire</a>
-        </nav>
-        <div class="shell site-footer__bar">
-            <p>Donald Sexton Photography</p>
-            <p>Calm wedding photography for Clearwater, Tampa, and wherever your people gather.</p>
-        </div>
-        <nav class="shell site-footer__legal" aria-label="Legal">
-            <a href="{{ route('legal.privacy') }}">Privacy Policy</a>
-            <a href="{{ route('legal.terms') }}">Terms of Service</a>
-            <a href="{{ route('legal.accessibility') }}">Accessibility</a>
-            <a href="{{ route('legal.data-deletion') }}">Data Deletion</a>
-        </nav>
-    </footer>
+    @include('partials.site-footer')
 
     @unless (request()->routeIs('inquiry.create', 'inquiry.thank-you', 'questionnaire.*'))
         <div class="sticky-cta" data-sticky-cta>

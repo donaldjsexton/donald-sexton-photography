@@ -1,80 +1,4 @@
-{{-- Product previews for the share page print store: drawn in CSS/SVG, no images needed. --}}
-<style>
-    .sp-grp { margin: 18px 0 8px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-    .sp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (min-width: 640px) { .sp-tiles { grid-template-columns: repeat(3, 1fr); } }
-    .sp-tile { display: flex; flex-direction: column; padding: 0; border: 1px solid rgba(45, 29, 21, 0.12); border-radius: 12px; background: #fff; overflow: hidden; text-align: left; cursor: pointer; color: inherit; min-width: 0; }
-    .sp-tile:hover { border-color: rgba(45, 29, 21, 0.4); }
-    .sp-tile .sp-thumb { display: flex; align-items: center; justify-content: center; height: 140px; background: linear-gradient(#ece3d6, #e2d6c5); overflow: hidden; }
-    .sp-tile .sp-meta { padding: 8px 10px 10px; }
-    .sp-tile .sp-name { font-size: 14px; font-weight: 600; }
-    .sp-tile .sp-from { font-size: 12px; color: var(--muted); }
-
-    .sp-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
-    .sp-top h3 { margin: 0; font-family: Georgia, serif; font-weight: 500; font-size: 18px; flex: 1; }
-    .sp-back { min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; font-size: 14px; cursor: pointer; color: var(--ink); }
-    .sp-tabs { display: inline-flex; border: 1px solid rgba(45, 29, 21, 0.25); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
-    .sp-tabs button { min-height: 40px; padding: 0 16px; border: 0; background: none; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); }
-    .sp-tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-    .sp-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 220px; border-radius: 12px; overflow: hidden; background: linear-gradient(#ece3d6, #e2d6c5); }
-    @media (min-width: 640px) { .sp-stage { height: 340px; } }
-    .sp-stage.wall { display: block; height: auto; }
-    .sp-badge { position: absolute; left: 8px; top: 8px; z-index: 3; padding: 3px 9px; border-radius: 999px; background: rgba(45, 29, 21, 0.78); color: #fff; font-size: 11px; font-weight: 600; }
-    .sp-scale { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
-    .sp-lbl { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .sp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .sp-chip { min-height: 44px; padding: 0 14px; border: 1px solid rgba(45, 29, 21, 0.25); border-radius: 999px; background: #fff; font-size: 14px; cursor: pointer; color: var(--ink); }
-    .sp-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .sp-sw { display: flex; gap: 14px; }
-    .sp-sw button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; min-height: 64px; padding: 4px; border: 0; background: none; font-size: 12px; cursor: pointer; color: var(--ink); }
-    .sp-sw i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(45, 29, 21, 0.2); box-shadow: inset 0 0 0 3px #fff; }
-    .sp-sw button[aria-pressed="true"] i { border-color: var(--ink); }
-    .sp-warn { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: #fbeee6; color: #a4491f; font-size: 12px; line-height: 1.4; }
-    .sp-warn button { border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit; }
-    .sp-buy { position: sticky; bottom: -18px; z-index: 4; display: flex; align-items: center; gap: 10px; margin: 16px -18px -18px; padding: 10px 18px calc(10px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid rgba(45, 29, 21, 0.12); }
-    .sp-price { font-size: 22px; font-weight: 600; margin-right: auto; }
-    .sp-buy .btn { min-height: 48px; }
-
-    /* Products, drawn at width = inches x --ppi (set per element in px by JS). */
-    .sp-prod { position: relative; flex: none; }
-    .sp-art { position: absolute; background-color: #cfc3b3; background-repeat: no-repeat; overflow: hidden; }
-    .sp-k-framed { box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 14px rgba(40, 24, 12, 0.35); }
-    .sp-k-framed .sp-frame { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 2px 2px 2px rgba(255, 255, 255, 0.22), inset -2px -2px 3px rgba(0, 0, 0, 0.4); }
-    .sp-k-framed .sp-mat { position: absolute; background: #f7f4ee; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 5px rgba(0, 0, 0, 0.12); }
-    .sp-k-framed .sp-art { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 0 6px rgba(0, 0, 0, 0.25); }
-    .sp-k-print { background: #fbfaf7; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 4px 10px rgba(40, 24, 12, 0.28); }
-    .sp-k-canvas { box-shadow: 4px 8px 14px rgba(40, 24, 12, 0.35); }
-    .sp-k-canvas .sp-art { inset: 0; }
-    .sp-k-canvas .sp-art::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.18); background: linear-gradient(120deg, rgba(255, 255, 255, 0.07), transparent 40%); }
-    .sp-edge { position: absolute; background-repeat: no-repeat; filter: brightness(0.62); transform-origin: 0 0; }
-    .sp-k-metal, .sp-k-acrylic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 2px rgba(60, 60, 60, 0.55), 0 7px 14px rgba(40, 24, 12, 0.35); }
-    .sp-k-acrylic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 3px rgba(190, 215, 225, 0.5), 0 9px 16px rgba(40, 24, 12, 0.32); }
-    .sp-k-metal .sp-art, .sp-k-acrylic .sp-art { inset: 0; }
-    .sp-gloss { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.3) 44%, rgba(255, 255, 255, 0.05) 52%, transparent 60%), linear-gradient(to bottom, rgba(255, 255, 255, 0.12), transparent 30%); }
-
-    /* Wall scene */
-    .sp-room { position: relative; width: 100%; overflow: hidden; background: linear-gradient(#e4dccf, #d7cdbd); }
-    .sp-room .floor { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(90deg, #9b7b5d 0 var(--plank), #8f7054 var(--plank) calc(var(--plank) + 1px)); }
-    .sp-room .floor::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.18), transparent 60%); }
-    .sp-room .base { position: absolute; left: 0; right: 0; background: #efe9de; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
-    .sp-room svg { position: absolute; display: block; }
-
-    /* Crop modal */
-    .sp-crop { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: var(--paper); }
-    .sp-crop.on { display: flex; }
-    .sp-crop header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(45, 29, 21, 0.12); }
-    .sp-crop header h2 { margin: 0; flex: 1; font-family: Georgia, serif; font-weight: 500; font-size: 20px; }
-    .sp-crop .sp-cbody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; min-height: 0; }
-    .sp-cstage { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #ddd; }
-    .sp-cstage img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .sp-cwin { position: absolute; cursor: grab; box-shadow: 0 0 0 4000px rgba(246, 239, 230, 0.78); outline: 2px solid #fff; }
-    .sp-cwin:active { cursor: grabbing; }
-    .sp-ctl { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
-    .sp-ctl input[type=range] { flex: 1; min-height: 44px; accent-color: var(--accent); }
-    .sp-crop .sp-warn { max-width: 420px; margin: 0; }
-    @media (min-width: 640px) { .sheet.picker { width: 600px; } }
-    .toast { z-index: 90; bottom: 96px; }
-</style>
+{{-- Product previews for the share page print store: drawn in CSS/SVG, no images needed. Styles live in resources/css/gallery.css. --}}
 <script>
 window.StoreUI = (function () {
     var MIN_PPI = 150;
@@ -300,9 +224,9 @@ window.StoreUI = (function () {
                 else if (p.warning && S.crop.zoom <= 1.001) warns.push(p.warning);
                 warns.forEach(function (w) { body.appendChild(txt('p', 'sp-warn', w)); });
 
-                var cropBtn = txt('button', 'btn ghost', 'Crop'); cropBtn.type = 'button';
+                var cropBtn = txt('button', 'cta-secondary gallery-btn', 'Crop'); cropBtn.type = 'button';
                 cropBtn.addEventListener('click', function () { openCrop(ar, S.crop, function (c) { S.crop = c; render(); }, art.w); });
-                var add = txt('button', 'btn', 'Add to cart'); add.type = 'button';
+                var add = txt('button', 'cta gallery-btn', 'Add to cart'); add.type = 'button';
                 add.addEventListener('click', function () {
                     add.disabled = true;
                     ctx.add(p, { x: Math.round(v.x * 10000) / 10000, y: Math.round(v.y * 10000) / 10000, zoom: S.crop.zoom }, kind === 'framed' ? S.color : null)
@@ -320,9 +244,9 @@ window.StoreUI = (function () {
         var modal = null;
         function openCrop(ar, start, done, artW) {
             if (modal) modal.remove();
-            modal = el('div', 'sp-crop on'); modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Crop');
+            modal = el('div', 'sp-crop is-open'); modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Crop');
             var head = el('header'); head.appendChild(txt('h2', null, 'Crop'));
-            var close = txt('button', 'btn ghost', 'Cancel'); close.type = 'button'; head.appendChild(close);
+            var close = txt('button', 'cta-secondary gallery-btn', 'Cancel'); close.type = 'button'; head.appendChild(close);
             modal.appendChild(head);
             var cb = el('div', 'sp-cbody'); modal.appendChild(cb);
             var pa = photo && photo.width && photo.height ? photo.width / photo.height : ar;
@@ -335,8 +259,8 @@ window.StoreUI = (function () {
             var warn = el('p', 'sp-warn'); cb.appendChild(warn);
             var ctl = el('div', 'sp-ctl');
             var slider = el('input'); slider.type = 'range'; slider.min = '1'; slider.max = '4'; slider.step = '0.01'; slider.value = String(start.zoom); slider.setAttribute('aria-label', 'Zoom');
-            var reset = txt('button', 'btn ghost', 'Reset'); reset.type = 'button';
-            var ok = txt('button', 'btn', 'Done'); ok.type = 'button';
+            var reset = txt('button', 'cta-secondary gallery-btn', 'Reset'); reset.type = 'button';
+            var ok = txt('button', 'cta gallery-btn', 'Done'); ok.type = 'button';
             ctl.appendChild(slider); ctl.appendChild(reset); ctl.appendChild(ok);
             cb.appendChild(ctl);
             document.body.appendChild(modal);
