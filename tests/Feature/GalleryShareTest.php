@@ -41,6 +41,18 @@ class GalleryShareTest extends TestCase
         }
     }
 
+    public function test_the_share_page_offers_a_lightbox_favorites_and_downloads(): void
+    {
+        ['token' => $token, 'photos' => $photos] = $this->makeSharedGallery(2);
+
+        $this->get(route('galleries.share.show', $token->token))
+            ->assertOk()
+            ->assertSee('id="lb"', escape: false)
+            ->assertSee('id="favFilter"', escape: false)
+            ->assertSee(route('galleries.share.download', $token->token), escape: false)
+            ->assertSee(route('galleries.share.photo.download', ['token' => $token->token, 'photo' => $photos->first()->uuid]), escape: false);
+    }
+
     public function test_an_expired_token_is_not_found(): void
     {
         $gallery = Gallery::factory()->create();
@@ -138,6 +150,12 @@ class GalleryShareTest extends TestCase
         // Viewing and the web preview remain available.
         $this->get(route('galleries.share.show', $token->token))->assertOk();
         $this->get(route('galleries.share.photo', ['token' => $token->token, 'photo' => $photo->uuid]))->assertOk();
+
+        // The page hides download controls while the balance is owed.
+        $this->get(route('galleries.share.show', $token->token))
+            ->assertDontSee(route('galleries.share.download', $token->token), escape: false)
+            ->assertDontSee(route('galleries.share.photo.download', ['token' => $token->token, 'photo' => $photo->uuid]), escape: false)
+            ->assertSee('Downloads are unavailable');
 
         // Full-resolution downloads are withheld while the balance is owed.
         $this->get(route('galleries.share.photo.download', ['token' => $token->token, 'photo' => $photo->uuid]))
