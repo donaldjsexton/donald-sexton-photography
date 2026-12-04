@@ -26,7 +26,7 @@
         .hero-inner { position: relative; z-index: 1; width: 100%; max-width: 1400px; margin: 0 auto; }
         .brand { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.85; margin-bottom: 10px; }
         .hero h1 { margin: 0; font-family: Georgia, 'Playfair Display', serif; font-weight: 400; font-size: clamp(32px, 9vw, 64px); line-height: 1.08; letter-spacing: -0.005em; }
-        .meta { margin-top: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; }
+        .hero .meta { color: inherit; opacity: 0.9; margin-top: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; }
         .meta span + span::before { content: '\00b7'; margin: 0 8px; }
 
         .bar { position: sticky; top: 0; z-index: 20; background: rgba(246, 239, 230, 0.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(45, 29, 21, 0.1); }
