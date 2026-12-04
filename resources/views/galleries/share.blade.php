@@ -11,18 +11,24 @@
 @section('content')
     @php
         $heroUrl = $heroPhoto ? route('galleries.share.photo', ['token' => $token, 'photo' => $heroPhoto->uuid]) : null;
+        $heroShape = $heroPhoto && $heroPhoto->width && $heroPhoto->height && $heroPhoto->height > $heroPhoto->width ? 'portrait' : 'landscape';
     @endphp
-    <header class="gallery-hero {{ $heroUrl ? '' : 'gallery-hero--plain' }}">
-        @if ($heroUrl)
-            <img src="{{ $heroUrl }}" alt="" fetchpriority="high">
-        @endif
+    <header class="gallery-hero gallery-hero--{{ $heroUrl ? $heroShape : 'plain' }}">
         <div class="gallery-hero__inner">
-            <p class="eyebrow">Client gallery</p>
-            <h1 class="gallery-hero__title">{{ $title }}</h1>
-            <div class="gallery-hero__meta">
-                @if ($heroDate)<span>{{ $heroDate->format('F j, Y') }}</span>@endif
-                <span>{{ trans_choice(':count photo|:count photos', $photos->count(), ['count' => $photos->count()]) }}</span>
+            <div class="gallery-hero__text">
+                <p class="eyebrow">Client gallery</p>
+                <h1 class="gallery-hero__title">{{ $title }}</h1>
+                <div class="gallery-hero__meta">
+                    @if ($heroDate)<span>{{ $heroDate->format('F j, Y') }}</span>@endif
+                    <span>{{ trans_choice(':count photo|:count photos', $photos->count(), ['count' => $photos->count()]) }}</span>
+                </div>
             </div>
+            @if ($heroUrl)
+                <div class="gallery-hero__photo">
+                    <img src="{{ $heroUrl }}" alt="" fetchpriority="high"
+                         @if ($heroPhoto->width && $heroPhoto->height) width="{{ $heroPhoto->width }}" height="{{ $heroPhoto->height }}" @endif>
+                </div>
+            @endif
         </div>
     </header>
 
@@ -30,12 +36,12 @@
         <nav class="gallery-bar" aria-label="Gallery actions">
             <div class="gallery-bar__inner">
                 @if ($storeEnabled)
-                    <button type="button" class="cta gallery-btn" id="buyPrints">Buy prints</button>
+                    <button type="button" class="cta gallery-btn" id="buyPrints"><span class="gallery-btn__long">Buy prints</span><span class="gallery-btn__short">Buy</span></button>
                     <button type="button" class="cta-secondary gallery-btn" id="cartOpen" aria-label="Open cart">Cart <span class="gallery-badge" id="cartCount">0</span></button>
                 @endif
-                <button type="button" class="cta-secondary gallery-btn" id="favFilter" aria-pressed="false">&#9825; Favorites <span class="gallery-badge" id="favCount">0</span></button>
+                <button type="button" class="cta-secondary gallery-btn" id="favFilter" aria-pressed="false" aria-label="Favorites"><span aria-hidden="true">&#9825;</span><span class="gallery-btn__long">Favorites</span> <span class="gallery-badge" id="favCount">0</span></button>
                 @unless ($downloadsLocked)
-                    <a class="cta-secondary gallery-btn" href="{{ route('galleries.share.download', $token) }}">Download all</a>
+                    <a class="cta-secondary gallery-btn" href="{{ route('galleries.share.download', $token) }}"><span aria-hidden="true" class="gallery-btn__icon">&#8595;</span><span class="gallery-btn__long">Download all</span><span class="gallery-btn__short">Download</span></a>
                 @endunless
             </div>
         </nav>
@@ -49,7 +55,7 @@
         @if ($photos->isEmpty())
             <p class="gallery-empty">No photos have been added to this gallery yet.</p>
         @else
-            <div class="gallery-grid" id="grid">
+            <div class="gallery-grid {{ $photos->count() <= 6 ? 'gallery-grid--few' : '' }}" id="grid" style="--cols: {{ min($photos->count(), 3) }}">
                 @foreach ($photos as $photo)
                     <figure class="gallery-tile" data-id="{{ $photo->uuid }}"
                             data-src="{{ route('galleries.share.photo', ['token' => $token, 'photo' => $photo->uuid]) }}"
@@ -167,9 +173,9 @@
                 document.getElementById('lbNext').addEventListener('click', function () { step(1); });
                 lbFav.addEventListener('click', function () { toggle(current); });
                 lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-                document.addEventListener('keydown', function (e) {
+                window.addEventListener('keydown', function (e) {
                     if (current < 0) return;
-                    if (e.key === 'Escape') close();
+                    if (e.key === 'Escape' || e.key === 'Esc') { if (!document.querySelector('.gallery-sheet.is-open, .sp-crop.is-open')) close(); }
                     else if (e.key === 'ArrowLeft') step(-1);
                     else if (e.key === 'ArrowRight') step(1);
                 });
@@ -275,14 +281,16 @@
                 });
                 $('lbBuy').addEventListener('click', function () { var id = currentLightboxId(); if (id) openPicker(id); });
                 $('buyPrints').addEventListener('click', function () {
-                    var first = Array.prototype.filter.call(document.querySelectorAll('.gallery-tile'), function (t) { return !t.hidden; })[0];
-                    if (first) first.querySelector('.gallery-tile__open').click();
+                    var shown = Array.prototype.filter.call(document.querySelectorAll('.gallery-tile'), function (t) { return !t.hidden; });
+                    if (shown.length === 1) { openPicker(shown[0].dataset.id); return; }
+                    $('grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    toast('Tap Buy on a photo to choose a print');
                 });
                 $('cartOpen').addEventListener('click', function () { openSheet(drawer); });
                 $('pickerClose').addEventListener('click', closeSheets);
                 $('drawerClose').addEventListener('click', closeSheets);
                 scrim.addEventListener('click', closeSheets);
-                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
+                window.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') closeSheets(); });
 
                 renderCart();
                 api('GET', '/cart').then(apply).catch(function () {});
