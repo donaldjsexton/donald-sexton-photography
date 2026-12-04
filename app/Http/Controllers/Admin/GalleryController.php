@@ -102,6 +102,7 @@ class GalleryController extends Controller
         $gallery->visibility = $validated['visibility'];
         $gallery->client_id = $validated['client_id'] ?? null;
         $gallery->requires_payment = $request->boolean('requires_payment');
+        $gallery->store_enabled = $request->boolean('store_enabled');
 
         if (! empty($validated['password'])) {
             $gallery->password = $validated['password'];
@@ -173,6 +174,7 @@ class GalleryController extends Controller
             'visibility' => ['required', Rule::in([Gallery::VISIBILITY_PRIVATE, Gallery::VISIBILITY_PUBLIC])],
             'client_id' => ['nullable', Rule::exists('clients', 'id')->where('site_id', app(CurrentSite::class)->id())],
             'requires_payment' => ['nullable', 'boolean'],
+            'store_enabled' => ['nullable', 'boolean'],
             'password' => ['nullable', 'string', 'max:255'],
             'remove_password' => ['nullable', 'boolean'],
         ]);
