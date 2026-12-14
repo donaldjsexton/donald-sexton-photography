@@ -19,4 +19,6 @@
         <x-home.reviews />
         <x-home.inquiry />
     @endif
+
+    <x-home.faq :content="$content" />
 @endsection
