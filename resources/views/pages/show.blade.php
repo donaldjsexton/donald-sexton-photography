@@ -56,7 +56,7 @@
             <div class="page-shell--tight page-stack">
                 <x-editorial.section-heading
                     eyebrow="FAQ"
-                    title="Questions couples ask."
+                    :title="$page->template === 'location' ? 'Questions couples ask.' : 'Common questions.'"
                 />
 
                 <dl class="venue-faqs">

@@ -167,6 +167,15 @@ class PublicRoutesTest extends TestCase
             ->assertSee('"addressLocality":"Clearwater"', false);
     }
 
+    public function test_homepage_has_visible_faq_with_matching_faqpage_schema(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('How much does wedding photography cost?')
+            ->assertSee('St. Petersburg')
+            ->assertSee('"@type":"FAQPage"', false);
+    }
+
     public function test_wedding_show_does_not_double_encode_ampersands_in_meta_tags(): void
     {
         $story = WeddingStory::create([
