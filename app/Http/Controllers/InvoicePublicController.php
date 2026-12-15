@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Services\Invoicing\InvoicePdfRenderer;
+use App\Services\Payments\InvoicePaymentProcessor;
+use App\Services\Payments\SquareGateway;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 class InvoicePublicController extends Controller
 {
-    public function show(Request $request, string $invoice): View
+    public function show(Request $request, string $invoice, SquareGateway $square, InvoicePaymentProcessor $processor): View
     {
         $model = Invoice::where('uuid', $invoice)->firstOrFail();
 
@@ -17,8 +20,21 @@ class InvoicePublicController extends Controller
             $model->forceFill(['viewed_at' => now()])->save();
         }
 
+        $model->load(['billable', 'lineItems', 'installments', 'payments']);
+        $payable = $model->canPayOnline() && $square->isConfigured();
+
         return view('invoices.public', [
-            'invoice' => $model->load(['billable', 'lineItems', 'installments', 'payments']),
+            'invoice' => $model,
+            'squareEnabled' => $payable,
+            'squareApplicationId' => $square->applicationId(),
+            'squareLocationId' => $square->locationId(),
+            'squareSdkUrl' => $square->isLive()
+                ? 'https://web.squarecdn.com/v1/square.js'
+                : 'https://sandbox.web.squarecdn.com/v1/square.js',
+            'payOptions' => $payable ? $processor->options($model) : [],
+            'payAction' => $payable
+                ? URL::temporarySignedRoute('invoices.public.pay', now()->addHours(6), ['invoice' => $model->uuid])
+                : null,
         ]);
     }
 
