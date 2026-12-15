@@ -150,10 +150,23 @@
             <div class="actions">
                 <a class="btn btn-secondary" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('invoices.public.pdf', now()->addDays((int) config('payments.invoice_signed_url_ttl_days', 90)), ['invoice' => $invoice->uuid]) }}">Download PDF</a>
                 <a class="btn btn-secondary" href="{{ route('portal.login') }}">Sign in to your portal</a>
-                @if ($invoice->amountDueCents() > 0 && $invoice->status !== \App\Models\Invoice::STATUS_VOID)
-                    <span class="btn btn-primary" aria-disabled="true" title="Online payment options are coming soon">Pay Online (coming soon)</span>
+                @if ($squareEnabled)
+                    <a class="btn btn-primary" href="#pay-card">Pay now</a>
                 @endif
             </div>
+
+            @if (session('status'))
+                <p role="status" style="color:#2f6b3a; font-weight:600;">{{ session('status') }}</p>
+            @endif
+            @if (session('status_error'))
+                <p role="alert" style="color:#a03030; font-weight:600;">{{ session('status_error') }}</p>
+            @endif
+
+            @if ($squareEnabled)
+                <div id="pay-card">
+                    @include('partials.square-card-form', ['action' => $payAction, 'payOptions' => $payOptions])
+                </div>
+            @endif
         </div>
     </div>
 </body>

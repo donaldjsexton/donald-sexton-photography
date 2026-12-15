@@ -39,6 +39,70 @@ class ContractTemplatePresets
         ];
     }
 
+    /**
+     * Plain-language agreement for studio/family portrait sessions. Kept
+     * separate from the wedding presets; added as a non-default template.
+     *
+     * @return array{name: string, title: string, description: string, body: string}
+     */
+    public static function portraitSession(): array
+    {
+        return [
+            'name' => 'Portrait Session Agreement',
+            'title' => 'Portrait Session Agreement',
+            'description' => 'Family, couples and individual portrait sessions with online gallery delivery.',
+            'body' => self::portraitBody(),
+        ];
+    }
+
+    private static function portraitBody(): string
+    {
+        return <<<'BODY'
+            This Portrait Session Agreement ("Agreement") is made between {{photographer_name}} ("Photographer") and {{client_name}} ("Client") for the portrait session described below.
+
+            SESSION DETAILS
+            Session: {{event_name}}
+            Date and time: {{event_date}}
+            Location: {{event_location}}
+
+            WHAT'S INCLUDED
+            - A portrait session of up to about one hour
+            - 20 professionally edited, full-resolution digital images, chosen by the Photographer
+            - A private online gallery to view, download, and share the images
+
+            Images are delivered digitally through the online gallery. Prints, albums, and extra edited images are not included unless agreed in writing.
+
+            FEES AND PAYMENT
+            The session fee is set out in the accompanying invoice. The balance is due on or before the session date, and the session is held for the Client once this Agreement is signed and the amount due at signing is paid.
+
+            RESCHEDULING AND CANCELLATION
+            Life happens. The Client may reschedule once at no charge with at least 48 hours' notice, subject to the Photographer's availability. Changes with less than 48 hours' notice, or a missed session, may be charged a rescheduling fee or forfeit the session fee. If the Photographer must cancel, the Client may choose a new date or receive a full refund of amounts paid. Weather that makes an outdoor session unsafe or unworkable will be rescheduled at no charge.
+
+            ARRIVING AND SAFETY
+            Please arrive on time, because late starts shorten the session. The Client is responsible for the safety and supervision of children and guests, and for any props or equipment they bring, and agrees that all participants take part at their own risk. The Photographer may stop the session if conditions are unsafe.
+
+            DELIVERY
+            The online gallery is usually ready about four weeks after the session. The gallery link will be emailed to the Client, and the Client should download and back up their images, since gallery access is not permanent.
+
+            COPYRIGHT AND PRINT RELEASE
+            The Photographer keeps the copyright to the images. The Client receives a personal-use license to print, share, and post the delivered images, with credit to the Photographer where reasonable, and may not sell them or use them commercially without written permission. Edited images may not be re-edited, filtered, or altered in a way that changes their look.
+
+            USE OF IMAGES
+            The Client allows the Photographer to use images from the session for portfolio, website, and social media purposes. The Client may opt out by telling the Photographer in writing, before or after the session, and the Photographer will not use the images from then on.
+
+            LIMITATION
+            The Photographer will make every effort to deliver the images described above. If images are lost or damaged for reasons outside the Photographer's control, liability is limited to a refund of the fees paid.
+
+            ENTIRE AGREEMENT
+            This Agreement is the full understanding between the parties and can only be changed in writing by both.
+
+            ACKNOWLEDGMENT
+            By signing, the Client confirms they have read, understood, and agree to the terms of this Agreement.
+
+            Contract {{contract_number}} · Issued {{issue_date}}
+            BODY;
+    }
+
     private static function photographerBody(): string
     {
         return <<<'BODY'

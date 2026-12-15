@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\PortalActivity;
 use App\Services\Invoicing\InvoicePdfRenderer;
+use App\Services\Payments\InvoicePaymentProcessor;
 use App\Services\Payments\PayPalGateway;
 use App\Services\Payments\SquareGateway;
 use App\Support\Portal;
@@ -43,6 +44,7 @@ class InvoiceController extends Controller
         return view('portal.invoices.show', [
             'invoice' => $model->load(['billable', 'lineItems', 'installments', 'payments']),
             'squareEnabled' => $payable && $square->isConfigured(),
+            'payOptions' => app(InvoicePaymentProcessor::class)->options($model),
             'squareApplicationId' => $square->applicationId(),
             'squareLocationId' => $square->locationId(),
             'squareSdkUrl' => $square->isLive()

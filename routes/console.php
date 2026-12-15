@@ -2033,6 +2033,10 @@ Schedule::command('leads:prune --dry-run')
     ->withoutOverlapping()
     ->runInBackground();
 
+Schedule::command('square:refresh-token')
+    ->dailyAt('04:15')
+    ->onOneServer();
+
 Schedule::command('invoices:send-overdue-reminders')
     ->dailyAt('09:00')
     ->withoutOverlapping()

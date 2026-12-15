@@ -40,6 +40,7 @@ use App\Http\Controllers\GalleryStoreController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\InvoicePublicController;
+use App\Http\Controllers\InvoicePublicPaymentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalFeedController;
 use App\Http\Controllers\LegacyRedirectController;
@@ -358,6 +359,7 @@ Route::prefix('g')->name('galleries.share.')->group(function () {
 Route::middleware('signed')->group(function () {
     Route::get('/invoices/{invoice}', [InvoicePublicController::class, 'show'])->name('invoices.public.show');
     Route::get('/invoices/{invoice}/pdf', [InvoicePublicController::class, 'downloadPdf'])->name('invoices.public.pdf');
+    Route::post('/invoices/{invoice}/pay', [InvoicePublicPaymentController::class, 'store'])->middleware('throttle:12,1')->name('invoices.public.pay');
     Route::get('/contracts/{contract}', [ContractPublicController::class, 'show'])->name('contracts.public.show');
     Route::get('/contracts/{contract}/pdf', [ContractPublicController::class, 'downloadPdf'])->name('contracts.public.pdf');
 });

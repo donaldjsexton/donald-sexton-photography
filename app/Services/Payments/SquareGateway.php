@@ -66,15 +66,15 @@ class SquareGateway
     /**
      * Charge an invoice against a Web Payments SDK source token.
      */
-    public function charge(Invoice $invoice, string $sourceId, ?string $verificationToken = null): PaymentResult
+    public function charge(Invoice $invoice, string $sourceId, ?string $verificationToken = null, ?int $amountCents = null): PaymentResult
     {
         if (! $this->isConfigured()) {
             return PaymentResult::failed('Square is not configured.');
         }
 
-        $amountCents = $invoice->amountDueCents();
+        $amountCents ??= $invoice->amountDueCents();
 
-        if ($amountCents <= 0) {
+        if ($amountCents <= 0 || $amountCents > $invoice->amountDueCents()) {
             return PaymentResult::failed('This invoice has no balance due.');
         }
 

@@ -95,7 +95,9 @@ class SquarePaymentControllerTest extends TestCase
             ->assertSessionHas('status_error', 'Payment failed: Card declined.')
             ->assertSessionMissing('status');
 
-        $this->assertSame(0, $invoice->fresh()->payments()->count());
+        // The failed attempt is stored for the admin but never counts as paid.
+        $this->assertSame(1, $invoice->fresh()->payments()->where('status', Payment::STATUS_FAILED)->count());
+        $this->assertSame(0, $invoice->fresh()->payments()->where('status', Payment::STATUS_COMPLETED)->count());
         $this->assertSame(Invoice::STATUS_SENT, $invoice->fresh()->status);
     }
 
