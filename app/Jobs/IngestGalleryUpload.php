@@ -24,6 +24,11 @@ class IngestGalleryUpload implements ShouldQueue
 {
     use Queueable;
 
+    /** One photo per job: a 60 MB original plus renditions can take a minute on a small box. */
+    public int $timeout = 600;
+
+    public int $tries = 2;
+
     /**
      * @param  list<array{path:string, original_name:string}>  $files
      */
@@ -31,6 +36,8 @@ class IngestGalleryUpload implements ShouldQueue
         public int $albumId,
         public string $batchId,
         public array $files,
+        public int $offset = 0,
+        public ?int $batchTotal = null,
     ) {}
 
     public function handle(PhotoIngestionService $ingestion): void
@@ -48,8 +55,8 @@ class IngestGalleryUpload implements ShouldQueue
         // ingested photos could be stamped with the wrong site_id.
         app(CurrentSite::class)->set(Site::find($album->site_id));
 
-        $total = count($this->files);
-        $index = 0;
+        $total = $this->batchTotal ?? count($this->files);
+        $index = $this->offset;
 
         foreach ($this->files as $file) {
             $index++;
@@ -72,6 +79,30 @@ class IngestGalleryUpload implements ShouldQueue
                 $result->reason,
             );
         }
+    }
+
+    /** Tell the admin the photo failed for good, and drop the staged temp files. */
+    public function failed(\Throwable $e): void
+    {
+        report($e);
+
+        $album = Album::withoutSiteScope()->find($this->albumId);
+        $this->discardStagedFiles();
+
+        if ($album === null) {
+            return;
+        }
+
+        GalleryUploadProgressed::dispatch(
+            $album->gallery_id,
+            $album->id,
+            $this->batchId,
+            $this->offset + count($this->files),
+            $this->batchTotal ?? count($this->files),
+            'failed',
+            null,
+            'job_failed',
+        );
     }
 
     /**

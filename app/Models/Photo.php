@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToSite;
 use App\Services\Galleries\PhotoFormat;
 use App\Services\Galleries\PhotoVariant;
+use App\Support\StorageProbe;
 use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -138,12 +139,11 @@ class Photo extends Model
     public function diskAndPathForVariant(PhotoVariant $variant, array $formats = [PhotoFormat::Webp]): array
     {
         $variantDisk = $this->variantDiskName();
-        $disk = Storage::disk($variantDisk);
 
         foreach ($formats as $format) {
             $variantPath = $this->variantPath($variant, $format);
 
-            if ($disk->exists($variantPath)) {
+            if (StorageProbe::exists($variantDisk, $variantPath)) {
                 return [$variantDisk, $variantPath];
             }
         }

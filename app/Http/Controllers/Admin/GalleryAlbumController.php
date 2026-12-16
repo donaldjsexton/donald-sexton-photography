@@ -73,7 +73,7 @@ class GalleryAlbumController extends Controller
 
         $request->validate([
             'photos' => ['required', 'array'],
-            'photos.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:51200'],
+            'photos.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:92160'],
         ]);
 
         $created = 0;
@@ -105,7 +105,7 @@ class GalleryAlbumController extends Controller
 
         $request->validate([
             'photos' => ['required', 'array'],
-            'photos.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:51200'],
+            'photos.*' => ['file', 'image', 'mimes:jpeg,png,webp', 'max:92160'],
         ]);
 
         $batchId = (string) Str::uuid();
@@ -140,7 +140,13 @@ class GalleryAlbumController extends Controller
             ];
         }
 
-        IngestGalleryUpload::dispatch($album->id, $batchId, $files);
+        // One job per photo so a slow or failing file cannot hit the worker
+        // timeout for the rest of the batch, and retries are per photo.
+        $total = count($files);
+
+        foreach ($files as $i => $file) {
+            IngestGalleryUpload::dispatch($album->id, $batchId, [$file], $i, $total);
+        }
 
         return response()->json([
             'batch_id' => $batchId,
