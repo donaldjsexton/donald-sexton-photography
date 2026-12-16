@@ -280,6 +280,12 @@ if [[ "$DEPLOY_MODE" == "releases" ]]; then
     log "Bringing the app back up"
     "$PHP_BIN" "$RELEASE_DIR/artisan" up
 
+    # Long-running workers keep the old release's code in memory (and its
+    # resolved path), so restart them or queued jobs run stale code.
+    log "Restarting queue worker and Reverb"
+    "$PHP_BIN" "$RELEASE_DIR/artisan" queue:restart || true
+    sudo -n systemctl restart dsp-queue dsp-reverb || log "Could not restart dsp-queue/dsp-reverb via systemctl"
+
     prune_old_releases
     DEPLOY_SUCCESS=1
     log "Deploy complete"
