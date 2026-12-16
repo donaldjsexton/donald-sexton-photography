@@ -273,6 +273,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/galleries/{gallery}/albums/{album}', [AdminGalleryAlbumController::class, 'destroy'])->name('galleries.albums.destroy');
         Route::post('/galleries/{gallery}/albums/{album}/photos', [AdminGalleryAlbumController::class, 'storePhotos'])->name('galleries.albums.photos.store');
         Route::post('/galleries/{gallery}/albums/{album}/photos/upload', [AdminGalleryAlbumController::class, 'uploadPhotos'])->name('galleries.albums.photos.upload');
+        Route::post('/galleries/{gallery}/albums/{album}/photos/stream', [AdminGalleryAlbumController::class, 'streamUpload'])->name('galleries.albums.photos.stream');
         Route::delete('/galleries/{gallery}/albums/{album}/photos/{photo}', [AdminGalleryAlbumController::class, 'destroyPhoto'])->name('galleries.albums.photos.destroy');
 
         Route::get('/store/products', [AdminStoreProductController::class, 'index'])->name('store.products.index');

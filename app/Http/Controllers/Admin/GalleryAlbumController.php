@@ -157,6 +157,61 @@ class GalleryAlbumController extends Controller
         ]);
     }
 
+    /**
+     * Raw-body upload: one photo per request, streamed straight from the PHP
+     * input stream into the private bucket's staging/ prefix, so the file never
+     * touches this server's disk (php://input is not spooled for non-multipart
+     * bodies). A queue job then makes the renditions and removes the staged object.
+     */
+    public function streamUpload(Request $request, Gallery $gallery, Album $album): JsonResponse
+    {
+        $this->ensureAlbumBelongs($gallery, $album);
+
+        $name = trim(rawurldecode((string) $request->header('X-Original-Name', '')));
+        $name = $name !== '' ? basename(str_replace('\\', '/', $name)) : 'upload.jpg';
+        $length = (int) $request->header('Content-Length', 0);
+        $max = 90 * 1024 * 1024;
+
+        if ($length <= 0 || $length > $max) {
+            return response()->json(['message' => __('Each photo must be between 1 byte and 90 MB.')], 422);
+        }
+
+        if (! in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return response()->json(['message' => __('Only JPEG, PNG and WebP photos can be uploaded.')], 422);
+        }
+
+        $disk = (string) (config('galleries.staging_disk') ?: config('galleries.disk', 's3'));
+        $batchId = (string) Str::uuid();
+        $path = 'staging/'.$batchId.'/'.Str::uuid();
+
+        $in = $request->getContent(true);
+
+        try {
+            $ok = Storage::disk($disk)->writeStream($path, $in) !== false;
+        } catch (\Throwable $e) {
+            report($e);
+            $ok = false;
+        } finally {
+            if (is_resource($in)) {
+                fclose($in);
+            }
+        }
+
+        if (! $ok) {
+            return response()->json(['message' => __('Upload failed: could not write to photo storage. Please try again.')], 500);
+        }
+
+        IngestGalleryUpload::dispatch($album->id, $batchId, [['path' => $path, 'original_name' => $name]], 0, 1, $disk);
+
+        return response()->json([
+            'batch_id' => $batchId,
+            'album_id' => $album->id,
+            'total' => 1,
+            'channel' => 'galleries.'.$gallery->id,
+            'event' => '.upload.progressed',
+        ]);
+    }
+
     public function destroyPhoto(Gallery $gallery, Album $album, Photo $photo): RedirectResponse
     {
         $this->ensureAlbumBelongs($gallery, $album);

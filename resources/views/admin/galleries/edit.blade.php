@@ -108,6 +108,7 @@
                       enctype="multipart/form-data" class="admin-form max-w-none! space-y-3"
                       data-upload-form
                       data-album-id="{{ $album->id }}"
+                      data-stream-url="{{ route('admin.galleries.albums.photos.stream', [$gallery, $album]) }}"
                       data-upload-url="{{ route('admin.galleries.albums.photos.upload', [$gallery, $album]) }}">
                     @csrf
                     <x-ui.field label="Upload photos (JPEG, PNG, or WebP — select as many as you like)">

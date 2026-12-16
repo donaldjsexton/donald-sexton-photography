@@ -62,6 +62,23 @@ class GalleryFolderImportTest extends TestCase
         @unlink($this->dir.'/notes.txt');
     }
 
+    public function test_imports_from_a_bucket_prefix_and_prunes_staging(): void
+    {
+        $album = Album::factory()->create();
+        $this->jpeg($this->dir.'/a.jpg', 33);
+        Storage::disk('s3')->put('imports/wed/a.jpg', file_get_contents($this->dir.'/a.jpg'));
+        Storage::disk('s3')->put('imports/wed/readme.txt', 'x');
+
+        $this->artisan('galleries:import', ['gallery' => $album->gallery_id, 'path' => 's3:imports/wed/'])->assertSuccessful();
+        $this->assertSame(1, $album->photos()->count());
+        $this->artisan('galleries:import', ['gallery' => $album->gallery_id, 'path' => 's3:imports/wed'])
+            ->expectsOutputToContain('already there 1')->assertSuccessful();
+
+        Storage::disk('s3')->put('staging/b/old', 'x');
+        $this->artisan('galleries:prune-staging', ['--hours' => 0])->assertSuccessful();
+        Storage::disk('s3')->assertMissing('staging/b/old');
+    }
+
     public function test_storage_probe_treats_errors_as_missing(): void
     {
         Storage::disk('s3')->put('x.txt', 'hi');
