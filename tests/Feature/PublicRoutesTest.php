@@ -1204,6 +1204,15 @@ HTML,
         $this->assertStringContainsString("User-agent: GPTBot\nAllow: /\nDisallow: /admin", $body);
     }
 
+    public function test_ard_json_lists_public_read_only_resources(): void
+    {
+        $this->get('/.well-known/ard.json')
+            ->assertOk()
+            ->assertJsonPath('access', 'read-only')
+            ->assertJsonFragment(['name' => 'llms.txt', 'type' => 'text/plain', 'url' => route('llms')])
+            ->assertJsonFragment(['name' => 'inquiry', 'type' => 'text/html', 'url' => route('inquiry.create')]);
+    }
+
     public function test_llms_txt_lists_key_pages_and_recent_content(): void
     {
         $story = WeddingStory::create([

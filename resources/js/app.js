@@ -1,6 +1,7 @@
 import './bootstrap';
 import './availability-calendar';
 import './gallery-uploader';
+import './webmcp';
 import { openMediaLibrary, uploadMediaFiles } from './media-library';
 
 const errorSummary = document.querySelector('[data-error-summary]');

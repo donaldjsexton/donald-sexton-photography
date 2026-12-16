@@ -44,6 +44,7 @@ use App\Http\Controllers\InvoicePublicPaymentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\JournalFeedController;
 use App\Http\Controllers\LegacyRedirectController;
+use App\Http\Controllers\ArdController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\OpenGraphImageController;
@@ -449,6 +450,7 @@ Route::get('/tenancy/tls-check', function (Request $request) {
 Route::withoutMiddleware($statelessBotMiddleware)->group(function () {
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
     Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
+    Route::get('/.well-known/ard.json', ArdController::class)->name('ard');
 });
 
 Route::get('/{key}.txt', function (string $key) {
