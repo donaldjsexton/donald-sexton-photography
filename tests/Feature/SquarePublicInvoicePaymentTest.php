@@ -34,6 +34,7 @@ class SquarePublicInvoicePaymentTest extends TestCase
             ->assertSee('Pay now')
             ->assertSee('-container" style=', false)
             ->assertSee('square.js', false)
+            ->assertSee("currencyCode: 'USD'", false)
             ->assertDontSee('coming soon');
     }
 
