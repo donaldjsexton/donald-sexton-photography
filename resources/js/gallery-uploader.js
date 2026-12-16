@@ -17,6 +17,7 @@
  *     [data-photo-grid][data-album-id]
  */
 
+import axios from 'axios';
 import { startEcho } from './echo';
 
 function initGalleryUploader() {
@@ -319,7 +320,7 @@ function initGalleryUploader() {
                     const chunkBytes = chunk.reduce((sum, file) => sum + file.size, 0);
 
                     let body;
-                    const headers = csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {};
+                    const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}) };
 
                     if (streamUrl) {
                         body = chunk[0];
@@ -330,7 +331,7 @@ function initGalleryUploader() {
                         chunk.forEach((file) => body.append('photos[]', file));
                     }
 
-                    const response = await window.axios.post(streamUrl || form.dataset.uploadUrl, body, {
+                    const response = await axios.post(streamUrl || form.dataset.uploadUrl, body, {
                         headers,
                         onUploadProgress: (progress) => {
                             if (!progress.total || !totalBytes) {
@@ -365,9 +366,13 @@ function initGalleryUploader() {
                 session.failed += totalFiles - session.total;
                 session.uploading = false;
 
-                const message = error?.response?.status === 413
-                    ? 'The upload was too large for the server to accept in a single request. Try again with fewer or smaller photos.'
-                    : error?.response?.data?.message;
+                const status = error?.response?.status;
+                const data = error?.response?.data;
+                const firstValidation = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                const reason = status === 413
+                    ? 'The upload was too large for the server to accept. Try again with smaller photos.'
+                    : (data?.message || firstValidation || error?.message || null);
+                const message = reason ? `Upload failed${status ? ` (${status})` : ''}: ${reason}` : null;
 
                 setStatus(albumId, message || 'Upload failed. Please try again.', 'warn');
 
