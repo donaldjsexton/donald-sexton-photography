@@ -79,6 +79,16 @@ class GalleryFolderImportTest extends TestCase
         Storage::disk('s3')->assertMissing('staging/b/old');
     }
 
+    public function test_uploader_script_does_not_depend_on_a_global_axios(): void
+    {
+        // Admin pages load this script without bootstrap.js, so window.axios is
+        // undefined there; relying on it made every browser upload fail.
+        $js = file_get_contents(resource_path('js/gallery-uploader.js'));
+
+        $this->assertStringContainsString("import axios from 'axios'", $js);
+        $this->assertStringNotContainsString('window.axios', $js);
+    }
+
     public function test_storage_probe_treats_errors_as_missing(): void
     {
         Storage::disk('s3')->put('x.txt', 'hi');
