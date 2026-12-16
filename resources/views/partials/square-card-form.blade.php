@@ -2,6 +2,8 @@
     /** @var \App\Models\Invoice $invoice */
     $payOptions = $payOptions ?? [['cents' => $invoice->amountDueCents(), 'label' => 'Full balance']];
     $payerEmail = $invoice->billable?->email;
+    $payerFirst = $invoice->billable?->first_name;
+    $payerLast = $invoice->billable?->last_name;
     $uid = 'sq'.substr(md5($action), 0, 6);
 @endphp
 <section class="card stack" id="{{ $uid }}-card">
@@ -51,6 +53,8 @@
     var postForm = document.getElementById(uid + '-post');
     var centsField = document.getElementById(uid + '-cents');
     var email = @json($payerEmail);
+    var givenName = @json($payerFirst);
+    var familyName = @json($payerLast);
     var radios = document.querySelectorAll('input[name="' + uid + '-amount"]');
 
     function selectedCents() {
@@ -87,12 +91,17 @@
                     errEl.textContent = '';
                     var details = {
                         amount: money(selectedCents()),
-                        currency: 'USD',
+                        currencyCode: 'USD',
                         intent: 'CHARGE',
                         customerInitiated: true,
                         sellerKeyedIn: false
                     };
-                    if (email) { details.billingContact = { email: email }; }
+                    var contact = {};
+                    if (email) { contact.email = email; }
+                    if (givenName) { contact.givenName = givenName; }
+                    if (familyName) { contact.familyName = familyName; }
+                    contact.countryCode = 'US';
+                    details.billingContact = contact;
                     card.tokenize(details).then(function (result) {
                         if (result.status !== 'OK') {
                             fail((result.errors || []).map(function (e) { return e.message; }).join(' ') || 'Card could not be processed.');
