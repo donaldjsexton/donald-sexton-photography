@@ -44,6 +44,13 @@
                     <button class="btn btn-primary" type="submit" style="width:100%;">Sign In</button>
                 </form>
 
+                <form method="POST" action="{{ route('portal.login.code') }}" style="margin-top:18px; padding-top:18px; border-top:1px solid #e7d8c5;">
+                    @csrf
+                    <p class="meta" style="margin:0 0 10px;">No password? We&rsquo;ll email you a 6-digit code instead.</p>
+                    <input type="hidden" name="email" value="" id="code-email">
+                    <button class="btn btn-secondary" type="submit" style="width:100%;" onclick="document.getElementById('code-email').value=document.querySelector('input[name=email]').value;">Email me a code</button>
+                </form>
+
                 <p class="meta" style="margin-top:18px; text-align:center;">
                     <a href="{{ route('portal.password.request') }}">Forgot your password?</a>
                 </p>
