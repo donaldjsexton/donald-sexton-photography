@@ -98,7 +98,7 @@ class MigrateGalleryStorageCommand extends Command
         $dst = Storage::disk($to);
         $size = $src->size($path);
 
-        if ($dst->exists($path) && $dst->size($path) === $size) {
+        if ($this->sameSize($dst, $path, $size)) {
             return true;
         }
 
@@ -116,6 +116,23 @@ class MigrateGalleryStorageCommand extends Command
             }
         }
 
-        return $ok && $dst->exists($path) && $dst->size($path) === $size;
+        return $ok && $this->sameSize($dst, $path, $size, 3);
+    }
+
+    /**
+     * HEAD on a missing image key can return 403 through Cloudflare instead of 404,
+     * so a failed probe counts as "not there yet"; retries cover transient errors.
+     */
+    private function sameSize($disk, string $path, int $size, int $tries = 1): bool
+    {
+        for ($i = 0; $i < $tries; $i++) {
+            try {
+                return $disk->exists($path) && $disk->size($path) === $size;
+            } catch (\Throwable) {
+                usleep(300000);
+            }
+        }
+
+        return false;
     }
 }
