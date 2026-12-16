@@ -362,6 +362,7 @@ Route::middleware('signed')->group(function () {
     Route::post('/invoices/{invoice}/pay', [InvoicePublicPaymentController::class, 'store'])->middleware('throttle:12,1')->name('invoices.public.pay');
     Route::get('/contracts/{contract}', [ContractPublicController::class, 'show'])->name('contracts.public.show');
     Route::get('/contracts/{contract}/pdf', [ContractPublicController::class, 'downloadPdf'])->name('contracts.public.pdf');
+    Route::post('/contracts/{contract}/sign', [ContractPublicController::class, 'sign'])->middleware('throttle:12,1')->name('contracts.public.sign');
 });
 
 Route::prefix('portal')->name('portal.')->group(function () {

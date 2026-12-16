@@ -77,10 +77,35 @@
 
             <div class="actions">
                 <a class="btn btn-secondary" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('contracts.public.pdf', now()->addDays((int) config('contracts.signed_url_ttl_days', 90)), ['contract' => $contract->uuid]) }}">Download PDF</a>
-                @if ($contract->isAwaitingSignature() && ! $contract->hasExpired())
-                    <a class="btn btn-primary" href="{{ route('portal.login') }}">Sign in to sign</a>
+                @if (! empty($payUrl))
+                    <a class="btn btn-primary" href="{{ $payUrl }}">Continue to invoice</a>
                 @endif
             </div>
+
+            @if (session('status'))
+                <p style="margin:0; padding:12px 16px; background:#eef6ea; border-radius:8px; font-size:14px;">{{ session('status') }}</p>
+            @endif
+            @if ($errors->any())
+                <div style="padding:12px 16px; background:#fbeaea; border-radius:8px; font-size:14px;">
+                    @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                </div>
+            @endif
+
+            @if ($contract->isAwaitingSignature() && ! $contract->hasExpired())
+                <form method="POST" action="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('contracts.public.sign', now()->addDays((int) config('contracts.signed_url_ttl_days', 90)), ['contract' => $contract->uuid]) }}">
+                    @csrf
+                    <h3>Sign this agreement</h3>
+                    <p class="meta" style="margin:0 0 12px;">Type your full legal name to sign. We record the signature with a timestamp.</p>
+                    <input type="text" name="signer_name" maxlength="255" required autocomplete="name" value="{{ old('signer_name', $contract->billableName()) }}" style="width:100%; box-sizing:border-box; padding:12px; font-size:16px; border:1px solid #cdb9a3; border-radius:8px;">
+                    <label style="display:flex; gap:10px; align-items:flex-start; margin:14px 0; font-size:14px; line-height:1.4;">
+                        <input type="checkbox" name="agreement" value="1" required style="margin-top:3px;">
+                        <span>I have read this agreement and agree to its terms. I understand my typed name is my electronic signature and is legally binding.</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary" style="border:0; cursor:pointer;">Sign agreement</button>
+                </form>
+            @elseif ($contract->isAwaitingSignature())
+                <p class="meta">This contract's signing window has closed. Please contact the studio.</p>
+            @endif
         </div>
     </div>
 </body>
