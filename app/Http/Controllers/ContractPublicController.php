@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Portal\SignContractRequest;
 use App\Mail\ContractSigned;
 use App\Models\Contract;
+use App\Services\Auth\OneTimeCodeService;
 use App\Services\Invoicing\InvoicePdfRenderer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
@@ -33,8 +34,25 @@ class ContractPublicController extends Controller
         ]);
     }
 
-    /** E-sign from the emailed signed link: no portal login needed. */
-    public function sign(SignContractRequest $request, string $contract): RedirectResponse
+    /** Email a 6-digit code to the client's email on file. */
+    public function sendCode(string $contract, OneTimeCodeService $codes): RedirectResponse
+    {
+        $model = Contract::where('uuid', $contract)->firstOrFail();
+        $email = (string) $model->billableEmail();
+
+        if (! $model->isAwaitingSignature() || $email === '') {
+            return $this->back($model, 'This contract is not open for signing.');
+        }
+
+        $ok = $codes->issue($email, 'sign:'.$model->uuid, 'sign your agreement');
+
+        return $this->back($model, $ok
+            ? 'We emailed a 6-digit code to '.OneTimeCodeService::mask($email).'. Enter it below to sign.'
+            : 'Too many codes requested. Please try again in an hour.');
+    }
+
+    /** E-sign from the emailed signed link: no portal login, but an emailed code is required. */
+    public function sign(SignContractRequest $request, string $contract, OneTimeCodeService $codes): RedirectResponse
     {
         $model = Contract::where('uuid', $contract)->firstOrFail();
 
@@ -44,6 +62,12 @@ class ContractPublicController extends Controller
 
         if ($model->hasExpired()) {
             return $this->back($model, 'This offer has expired. Please reach out to renegotiate.');
+        }
+
+        $request->validate(['code' => ['required', 'string']], ['code.required' => 'Enter the 6-digit code we emailed you.']);
+
+        if (! $codes->verify((string) $model->billableEmail(), 'sign:'.$model->uuid, (string) $request->input('code'))) {
+            return $this->back($model, 'That code is wrong or has expired. Request a new one.', true);
         }
 
         $model->forceFill([
@@ -61,7 +85,7 @@ class ContractPublicController extends Controller
         return $this->back($model, 'Thank you, your agreement is signed.');
     }
 
-    private function back(Contract $model, string $message): RedirectResponse
+    private function back(Contract $model, string $message, bool $error = false): RedirectResponse
     {
         $url = URL::temporarySignedRoute(
             'contracts.public.show',
@@ -69,7 +93,7 @@ class ContractPublicController extends Controller
             ['contract' => $model->uuid],
         );
 
-        return redirect($url)->with('status', $message);
+        return redirect($url)->with($error ? 'sign_error' : 'status', $message)->withInput();
     }
 
     public function downloadPdf(Request $request, string $contract, ContractPdfRenderer $renderer)

@@ -363,6 +363,7 @@ Route::middleware('signed')->group(function () {
     Route::post('/invoices/{invoice}/pay', [InvoicePublicPaymentController::class, 'store'])->middleware('throttle:12,1')->name('invoices.public.pay');
     Route::get('/contracts/{contract}', [ContractPublicController::class, 'show'])->name('contracts.public.show');
     Route::get('/contracts/{contract}/pdf', [ContractPublicController::class, 'downloadPdf'])->name('contracts.public.pdf');
+    Route::post('/contracts/{contract}/code', [ContractPublicController::class, 'sendCode'])->middleware('throttle:6,1')->name('contracts.public.code');
     Route::post('/contracts/{contract}/sign', [ContractPublicController::class, 'sign'])->middleware('throttle:12,1')->name('contracts.public.sign');
 });
 
@@ -375,6 +376,9 @@ Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware('guest:client,venue')->group(function () {
         Route::get('/login', [PortalAuthController::class, 'create'])->name('login');
         Route::post('/login', [PortalAuthController::class, 'store'])->name('login.store');
+        Route::post('/login/code', [PortalAuthController::class, 'sendCode'])->middleware('throttle:10,1')->name('login.code');
+        Route::get('/login/code', [PortalAuthController::class, 'showCode'])->name('login.code.show');
+        Route::post('/login/code/verify', [PortalAuthController::class, 'verifyCode'])->middleware('throttle:10,1')->name('login.code.verify');
         Route::get('/forgot-password', [PortalPasswordResetController::class, 'request'])->name('password.request');
         Route::post('/forgot-password', [PortalPasswordResetController::class, 'email'])->name('password.email');
         Route::get('/reset-password/{token}', [PortalPasswordResetController::class, 'reset'])->name('password.reset');

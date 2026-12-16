@@ -85,6 +85,9 @@
             @if (session('status'))
                 <p style="margin:0; padding:12px 16px; background:#eef6ea; border-radius:8px; font-size:14px;">{{ session('status') }}</p>
             @endif
+            @if (session('sign_error'))
+                <div style="padding:12px 16px; background:#fbeaea; border-radius:8px; font-size:14px;">{{ session('sign_error') }}</div>
+            @endif
             @if ($errors->any())
                 <div style="padding:12px 16px; background:#fbeaea; border-radius:8px; font-size:14px;">
                     @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
@@ -92,11 +95,19 @@
             @endif
 
             @if ($contract->isAwaitingSignature() && ! $contract->hasExpired())
+                <form method="POST" action="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('contracts.public.code', now()->addDays((int) config('contracts.signed_url_ttl_days', 90)), ['contract' => $contract->uuid]) }}">
+                    @csrf
+                    <h3>Step 1: verify it's you</h3>
+                    <p class="meta" style="margin:0 0 12px;">We'll email a 6-digit code to {{ \App\Services\Auth\OneTimeCodeService::mask((string) $contract->billableEmail()) }}.</p>
+                    <button type="submit" class="btn btn-secondary" style="cursor:pointer; background:transparent;">Email me a code</button>
+                </form>
+
                 <form method="POST" action="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('contracts.public.sign', now()->addDays((int) config('contracts.signed_url_ttl_days', 90)), ['contract' => $contract->uuid]) }}">
                     @csrf
-                    <h3>Sign this agreement</h3>
+                    <h3>Step 2: sign this agreement</h3>
                     <p class="meta" style="margin:0 0 12px;">Type your full legal name to sign. We record the signature with a timestamp.</p>
                     <input type="text" name="signer_name" maxlength="255" required autocomplete="name" value="{{ old('signer_name', $contract->billableName()) }}" style="width:100%; box-sizing:border-box; padding:12px; font-size:16px; border:1px solid #cdb9a3; border-radius:8px;">
+                    <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6-digit code" style="width:100%; box-sizing:border-box; padding:12px; font-size:16px; border:1px solid #cdb9a3; border-radius:8px; margin-top:10px;">
                     <label style="display:flex; gap:10px; align-items:flex-start; margin:14px 0; font-size:14px; line-height:1.4;">
                         <input type="checkbox" name="agreement" value="1" required style="margin-top:3px;">
                         <span>I have read this agreement and agree to its terms. I understand my typed name is my electronic signature and is legally binding.</span>
