@@ -67,6 +67,32 @@ return [
             'report' => false,
         ],
 
+        // Self-hosted Garage S3: private originals, public web renditions.
+        'gallery_originals' => [
+            'driver' => 's3',
+            'key' => env('GARAGE_ACCESS_KEY_ID'),
+            'secret' => env('GARAGE_SECRET_ACCESS_KEY'),
+            'region' => env('GARAGE_REGION', 'garage'),
+            'bucket' => env('GARAGE_ORIGINALS_BUCKET', 'galleries'),
+            'endpoint' => env('GARAGE_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'gallery_web' => [
+            'driver' => 's3',
+            'key' => env('GARAGE_ACCESS_KEY_ID'),
+            'secret' => env('GARAGE_SECRET_ACCESS_KEY'),
+            'region' => env('GARAGE_REGION', 'garage'),
+            'bucket' => env('GARAGE_WEB_BUCKET', 'galleries-web'),
+            'endpoint' => env('GARAGE_ENDPOINT'),
+            'url' => env('GARAGE_WEB_URL'),
+            'use_path_style_endpoint' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*

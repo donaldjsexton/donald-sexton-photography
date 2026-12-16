@@ -131,8 +131,9 @@ class GalleryController extends Controller
 
         $formats = PhotoFormat::negotiate($request->header('Accept'));
 
-        return Storage::disk($photo->disk ?? 's3')
-            ->response($photo->pathForVariant(PhotoVariant::Thumb, $formats), null, ['Vary' => 'Accept']);
+        [$disk, $path] = $photo->diskAndPathForVariant(PhotoVariant::Thumb, $formats);
+
+        return Storage::disk($disk)->response($path, null, ['Vary' => 'Accept']);
     }
 
     public function setCover(Gallery $gallery, Photo $photo): RedirectResponse
