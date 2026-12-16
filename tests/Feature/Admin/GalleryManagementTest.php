@@ -190,6 +190,45 @@ class GalleryManagementTest extends TestCase
         });
     }
 
+    public function test_stream_upload_stages_to_storage_and_queues_a_job(): void
+    {
+        Bus::fake();
+        config(['galleries.disk' => 's3', 'galleries.staging_disk' => null]);
+
+        $gallery = Gallery::factory()->create();
+        $album = Album::factory()->for($gallery)->create();
+        $body = str_repeat('x', 2048);
+
+        $response = $this->actingAs($this->admin())->call(
+            'POST',
+            route('admin.galleries.albums.photos.stream', [$gallery, $album]),
+            [], [], [],
+            ['CONTENT_TYPE' => 'application/octet-stream', 'CONTENT_LENGTH' => strlen($body), 'HTTP_X_ORIGINAL_NAME' => rawurlencode('my photo.jpg'), 'HTTP_ACCEPT' => 'application/json'],
+            $body,
+        );
+
+        $response->assertOk()->assertJson(['album_id' => $album->id, 'total' => 1]);
+
+        Bus::assertDispatched(IngestGalleryUpload::class, function (IngestGalleryUpload $job) {
+            return $job->stagingDisk === 's3'
+                && $job->files[0]['original_name'] === 'my photo.jpg'
+                && str_starts_with($job->files[0]['path'], 'staging/')
+                && Storage::disk('s3')->size($job->files[0]['path']) === 2048;
+        });
+    }
+
+    public function test_stream_upload_rejects_non_images_and_oversize(): void
+    {
+        Bus::fake();
+        $gallery = Gallery::factory()->create();
+        $album = Album::factory()->for($gallery)->create();
+        $url = route('admin.galleries.albums.photos.stream', [$gallery, $album]);
+
+        $this->actingAs($this->admin())->call('POST', $url, [], [], [], ['CONTENT_LENGTH' => 10, 'HTTP_X_ORIGINAL_NAME' => 'a.pdf', 'HTTP_ACCEPT' => 'application/json'], 'xxxxxxxxxx')->assertStatus(422);
+        $this->actingAs($this->admin())->call('POST', $url, [], [], [], ['CONTENT_LENGTH' => 95 * 1048576, 'HTTP_X_ORIGINAL_NAME' => 'a.jpg', 'HTTP_ACCEPT' => 'application/json'], 'x')->assertStatus(413); // rejected by the post-size guard (CLI limit) before the controller's own 90 MB check
+        Bus::assertNotDispatched(IngestGalleryUpload::class);
+    }
+
     public function test_ajax_upload_fails_cleanly_when_staging_storage_is_unwritable(): void
     {
         Bus::fake();

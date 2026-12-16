@@ -2001,6 +2001,8 @@ Artisan::command('launch:check', function () {
     return 0;
 })->purpose('Run deploy-oriented checks for assets, storage, and public routes');
 
+Schedule::command('galleries:prune-staging')->dailyAt('04:30');
+
 Schedule::command('gmail:sync')
     ->everyFiveMinutes()
     ->withoutOverlapping()

@@ -273,14 +273,22 @@ function initGalleryUploader() {
 
             event.preventDefault();
 
-            const { chunks, oversize } = splitIntoChunks(Array.from(input.files));
+            const streamUrl = form.dataset.streamUrl || null;
+            const maxFileBytes = 90 * 1024 * 1024;
+            const { chunks, oversize } = streamUrl
+                ? {
+                    // Raw streaming: one photo per request, straight to storage.
+                    chunks: Array.from(input.files).filter((f) => f.size <= maxFileBytes).map((f) => [f]),
+                    oversize: Array.from(input.files).filter((f) => f.size > maxFileBytes),
+                }
+                : splitIntoChunks(Array.from(input.files));
 
             if (oversize.length > 0) {
                 const names = oversize.map((file) => file.name).join(', ');
 
                 setStatus(
                     albumId,
-                    `Skipping ${oversize.length} file${oversize.length === 1 ? '' : 's'} over the ${formatMegabytes(requestBudget)} per-upload limit: ${names}. Export smaller copies and try again.`,
+                    `Skipping ${oversize.length} file${oversize.length === 1 ? '' : 's'} over the ${formatMegabytes(streamUrl ? maxFileBytes : requestBudget)} per-upload limit: ${names}. Export smaller copies and try again.`,
                     'warn',
                 );
 
@@ -308,13 +316,22 @@ function initGalleryUploader() {
 
             try {
                 for (const chunk of chunks) {
-                    const data = new FormData();
-                    chunk.forEach((file) => data.append('photos[]', file));
-
                     const chunkBytes = chunk.reduce((sum, file) => sum + file.size, 0);
 
-                    const response = await window.axios.post(form.dataset.uploadUrl, data, {
-                        headers: csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {},
+                    let body;
+                    const headers = csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {};
+
+                    if (streamUrl) {
+                        body = chunk[0];
+                        headers['Content-Type'] = 'application/octet-stream';
+                        headers['X-Original-Name'] = encodeURIComponent(chunk[0].name);
+                    } else {
+                        body = new FormData();
+                        chunk.forEach((file) => body.append('photos[]', file));
+                    }
+
+                    const response = await window.axios.post(streamUrl || form.dataset.uploadUrl, body, {
+                        headers,
                         onUploadProgress: (progress) => {
                             if (!progress.total || !totalBytes) {
                                 return;

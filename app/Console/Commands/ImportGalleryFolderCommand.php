@@ -8,9 +8,11 @@ use App\Models\Gallery;
 use App\Models\Site;
 use App\Services\Galleries\IngestionResult;
 use App\Services\Galleries\PhotoIngestionService;
+use App\Support\TempLocalCopy;
 use App\Tenancy\CurrentSite;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Bulk-import a folder of images (for example a Pic-Time gallery export) into a
@@ -22,7 +24,7 @@ class ImportGalleryFolderCommand extends Command
 {
     protected $signature = 'galleries:import
         {gallery : Gallery id}
-        {path : Folder of images on this server (searched recursively)}
+        {path : Folder on this server, or s3:<prefix> to read from the private gallery bucket (e.g. s3:imports/smith-wedding/)}
         {--album= : Album id (defaults to the gallery\'s first album)}
         {--limit=0 : Stop after this many files}
         {--dry-run : List what would be imported}';
@@ -47,17 +49,27 @@ class ImportGalleryFolderCommand extends Command
         }
 
         $dir = (string) $this->argument('path');
+        $remoteDisk = (string) (config('galleries.import_disk') ?: config('galleries.disk', 's3'));
+        $remote = str_starts_with($dir, 's3:');
 
-        if (! is_dir($dir)) {
-            $this->error("Not a folder: {$dir}");
+        if ($remote) {
+            $prefix = trim(substr($dir, 3), '/');
+            $files = collect(Storage::disk($remoteDisk)->getDriver()->listContents($prefix, true)->toArray())
+                ->filter(fn ($a) => $a->isFile() && in_array(strtolower(pathinfo($a->path(), PATHINFO_EXTENSION)), self::EXTENSIONS, true))
+                ->map(fn ($a) => ['rel' => ltrim(substr($a->path(), strlen($prefix)), '/'), 'name' => basename($a->path()), 'size' => (int) $a->fileSize(), 'path' => $a->path()]);
+        } else {
+            if (! is_dir($dir)) {
+                $this->error("Not a folder: {$dir}");
 
-            return self::FAILURE;
+                return self::FAILURE;
+            }
+
+            $files = collect(File::allFiles($dir))
+                ->filter(fn (\SplFileInfo $f) => in_array(strtolower($f->getExtension()), self::EXTENSIONS, true))
+                ->map(fn (\SplFileInfo $f) => ['rel' => $f->getRelativePathname(), 'name' => $f->getFilename(), 'size' => $f->getSize(), 'path' => $f->getRealPath()]);
         }
 
-        $files = collect(File::allFiles($dir))
-            ->filter(fn (\SplFileInfo $f) => in_array(strtolower($f->getExtension()), self::EXTENSIONS, true))
-            ->sortBy(fn (\SplFileInfo $f) => strtolower($f->getRelativePathname()), SORT_NATURAL)
-            ->values();
+        $files = $files->sortBy(fn ($f) => strtolower($f['rel']), SORT_NATURAL)->values();
 
         $have = $album->photos()->get(['photos.original_name', 'photos.size_bytes'])
             ->mapWithKeys(fn ($p) => [$p->original_name.'|'.$p->size_bytes => true]);
@@ -71,9 +83,9 @@ class ImportGalleryFolderCommand extends Command
         $this->info("{$total} image(s) in {$dir} -> gallery {$gallery->id}, album {$album->id}");
 
         foreach ($files as $i => $file) {
-            $name = $file->getFilename();
+            $name = $file['name'];
 
-            if (isset($have[$name.'|'.$file->getSize()])) {
+            if (isset($have[$name.'|'.$file['size']])) {
                 $counts['skipped']++;
 
                 continue;
@@ -84,13 +96,15 @@ class ImportGalleryFolderCommand extends Command
             }
 
             if ($this->option('dry-run')) {
-                $this->line("would import {$file->getRelativePathname()}");
+                $this->line("would import {$file['rel']}");
 
                 continue;
             }
 
             try {
-                $result = $ingestion->ingest($file->getRealPath(), $album, $name);
+                $result = $remote
+                    ? TempLocalCopy::with($remoteDisk, $file['path'], fn (string $tmp) => $ingestion->ingest($tmp, $album, $name))
+                    : $ingestion->ingest($file['path'], $album, $name);
             } catch (\Throwable $e) {
                 report($e);
                 $result = IngestionResult::failed('exception: '.$e->getMessage());
@@ -99,8 +113,8 @@ class ImportGalleryFolderCommand extends Command
             $counts[$result->status->value === 'failed' ? 'failed' : $result->status->value]++;
 
             if ($result->isFailed()) {
-                $failures[] = $file->getRelativePathname().': '.$result->reason;
-                $this->warn('FAILED '.$file->getRelativePathname().' ('.$result->reason.')');
+                $failures[] = $file['rel'].': '.$result->reason;
+                $this->warn('FAILED '.$file['rel'].' ('.$result->reason.')');
             }
 
             GalleryUploadProgressed::dispatch(

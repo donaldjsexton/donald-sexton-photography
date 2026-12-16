@@ -8,6 +8,7 @@ use App\Models\Photo;
 use App\Models\Site;
 use App\Services\Galleries\IngestionResult;
 use App\Services\Galleries\PhotoIngestionService;
+use App\Support\TempLocalCopy;
 use App\Tenancy\CurrentSite;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -38,6 +39,7 @@ class IngestGalleryUpload implements ShouldQueue
         public array $files,
         public int $offset = 0,
         public ?int $batchTotal = null,
+        public string $stagingDisk = 'local',
     ) {}
 
     public function handle(PhotoIngestionService $ingestion): void
@@ -60,10 +62,12 @@ class IngestGalleryUpload implements ShouldQueue
 
         foreach ($this->files as $file) {
             $index++;
-            $disk = Storage::disk('local');
+            $disk = Storage::disk($this->stagingDisk);
 
             try {
-                $result = $ingestion->ingest($disk->path($file['path']), $album, $file['original_name']);
+                $result = $this->stagingDisk === 'local'
+                    ? $ingestion->ingest($disk->path($file['path']), $album, $file['original_name'])
+                    : TempLocalCopy::with($this->stagingDisk, $file['path'], fn (string $tmp) => $ingestion->ingest($tmp, $album, $file['original_name']));
             } finally {
                 $disk->delete($file['path']);
             }
@@ -127,7 +131,7 @@ class IngestGalleryUpload implements ShouldQueue
     private function discardStagedFiles(): void
     {
         foreach ($this->files as $file) {
-            Storage::disk('local')->delete($file['path']);
+            Storage::disk($this->stagingDisk)->delete($file['path']);
         }
     }
 }

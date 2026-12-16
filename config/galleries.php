@@ -24,6 +24,15 @@ return [
         'gallery_originals' => 'gallery_web',
     ],
 
+    /* Where admin uploads are staged before processing (private bucket, staging/ prefix). */
+    'staging_disk' => env('GALLERY_STAGING_DISK'),
+
+    /* Temp dir for the short-lived local copy made while processing one photo. */
+    'tmp_dir' => env('GALLERY_TMP_DIR'),
+
+    /* Private-bucket disk that galleries:import s3:<prefix> reads from (defaults to the gallery disk). */
+    'import_disk' => env('GALLERY_IMPORT_DISK'),
+
     /* Renditions are content-addressed by path, so cache them hard. */
     'variant_write_options' => [
         'CacheControl' => 'public, max-age=31536000, immutable',
