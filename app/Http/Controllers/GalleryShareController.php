@@ -81,9 +81,9 @@ class GalleryShareController extends Controller
         $shareToken = $this->resolveUnlockedToken($request, $token);
         $model = $this->photoWithin($shareToken, $photo);
 
-        $path = $model->pathForVariant(PhotoVariant::Web, PhotoFormat::negotiate($request->header('Accept')));
+        [$disk, $path] = $model->diskAndPathForVariant(PhotoVariant::Web, PhotoFormat::negotiate($request->header('Accept')));
 
-        return Storage::disk($model->disk ?? 's3')->response($path, null, ['Vary' => 'Accept']);
+        return Storage::disk($disk)->response($path, null, ['Vary' => 'Accept']);
     }
 
     public function downloadPhoto(Request $request, string $token, string $photo): StreamedResponse

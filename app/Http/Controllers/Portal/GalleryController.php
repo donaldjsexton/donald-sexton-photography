@@ -64,8 +64,9 @@ class GalleryController extends Controller
         $model = $this->photoWithin($gallery, $photo);
         $formats = PhotoFormat::negotiate($request->header('Accept'));
 
-        return Storage::disk($model->disk ?? 's3')
-            ->response($model->pathForVariant(PhotoVariant::Web, $formats), null, ['Vary' => 'Accept']);
+        [$disk, $path] = $model->diskAndPathForVariant(PhotoVariant::Web, $formats);
+
+        return Storage::disk($disk)->response($path, null, ['Vary' => 'Accept']);
     }
 
     public function downloadPhoto(Gallery $gallery, string $photo): StreamedResponse

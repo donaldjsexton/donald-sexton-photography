@@ -175,6 +175,13 @@ class PhotoIngestionService
         return Storage::disk($this->diskName());
     }
 
+    private function variantStorage(?string $originalDisk = null): Filesystem
+    {
+        $disk = $originalDisk ?? $this->diskName();
+
+        return Storage::disk((string) (config('galleries.variant_disks')[$disk] ?? $disk));
+    }
+
     /**
      * Extract a tidy, JSON-safe EXIF subset. Never throws: any failure yields
      * an empty result so ingestion proceeds.
@@ -279,6 +286,7 @@ class PhotoIngestionService
         }
 
         $storage = Storage::disk($photo->disk ?? $this->diskName());
+        $variantStorage = $this->variantStorage($photo->disk ?? $this->diskName());
 
         if (! $storage->exists($originalPath)) {
             $summary['failed']++;
@@ -290,7 +298,7 @@ class PhotoIngestionService
 
         foreach (PhotoVariant::cases() as $variant) {
             foreach ($formats as $format) {
-                if (! $force && $storage->exists($variant->pathFor($originalPath, $format))) {
+                if (! $force && $variantStorage->exists($variant->pathFor($originalPath, $format))) {
                     $summary['skipped']++;
 
                     continue;
@@ -361,7 +369,7 @@ class PhotoIngestionService
 
                 foreach ($pending as [$variant, $format]) {
                     try {
-                        $written = $this->writeVariant($source, $sourceWidth, $sourceHeight, $originalPath, $variant, $format);
+                        $written = $this->writeVariant($source, $sourceWidth, $sourceHeight, $originalPath, $variant, $format, $variantStorage);
                     } catch (\Throwable) {
                         $written = false;
                     }
@@ -439,6 +447,7 @@ class PhotoIngestionService
         string $originalPath,
         PhotoVariant $variant,
         PhotoFormat $format,
+        ?Filesystem $target = null,
     ): bool {
         $targetWidth = min($variant->maxWidth(), $sourceWidth);
         $targetHeight = max(1, (int) round($sourceHeight * ($targetWidth / $sourceWidth)));
@@ -464,7 +473,7 @@ class PhotoIngestionService
                 }
 
                 try {
-                    return $this->storage()->writeStream($this->variantPath($originalPath, $variant, $format), $stream);
+                    return ($target ?? $this->variantStorage())->writeStream($this->variantPath($originalPath, $variant, $format), $stream, (array) config('galleries.variant_write_options', []));
                 } finally {
                     fclose($stream);
                 }

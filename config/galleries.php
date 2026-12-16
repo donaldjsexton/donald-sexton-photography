@@ -16,4 +16,17 @@ return [
 
     'disk' => env('GALLERY_DISK', 's3'),
 
+    /*
+    | Where a photo's generated renditions live, keyed by the disk holding its
+    | original. Disks not listed keep renditions next to the original (R2).
+    */
+    'variant_disks' => [
+        'gallery_originals' => 'gallery_web',
+    ],
+
+    /* Renditions are content-addressed by path, so cache them hard. */
+    'variant_write_options' => [
+        'CacheControl' => 'public, max-age=31536000, immutable',
+    ],
+
 ];

@@ -69,12 +69,13 @@ class Photo extends Model
             return;
         }
 
-        $disk = Storage::disk($this->disk ?? 's3');
-        $disk->delete($this->path);
+        Storage::disk($this->disk ?? 's3')->delete($this->path);
+
+        $variants = Storage::disk($this->variantDiskName());
 
         foreach (PhotoVariant::cases() as $variant) {
             foreach (PhotoFormat::cases() as $format) {
-                $disk->delete($this->variantPath($variant, $format));
+                $variants->delete($this->variantPath($variant, $format));
             }
         }
     }
@@ -98,6 +99,14 @@ class Photo extends Model
         return Storage::disk($this->disk ?? 's3')->url($this->path);
     }
 
+    /** Disk holding this photo's renditions (public web bucket for Garage, else same as the original). */
+    public function variantDiskName(): string
+    {
+        $disk = $this->disk ?? 's3';
+
+        return (string) (config('galleries.variant_disks')[$disk] ?? $disk);
+    }
+
     public function variantPath(PhotoVariant $variant, PhotoFormat $format = PhotoFormat::Webp): string
     {
         return $variant->pathFor((string) $this->path, $format);
@@ -116,17 +125,30 @@ class Photo extends Model
      */
     public function pathForVariant(PhotoVariant $variant, array $formats = [PhotoFormat::Webp]): string
     {
-        $disk = Storage::disk($this->disk ?? 's3');
+        return $this->diskAndPathForVariant($variant, $formats)[1];
+    }
+
+    /**
+     * Like pathForVariant() but also says which disk to read from, since the
+     * original (fallback) and the renditions can live on different disks.
+     *
+     * @param  list<PhotoFormat>  $formats
+     * @return array{0: string, 1: string} [disk name, path]
+     */
+    public function diskAndPathForVariant(PhotoVariant $variant, array $formats = [PhotoFormat::Webp]): array
+    {
+        $variantDisk = $this->variantDiskName();
+        $disk = Storage::disk($variantDisk);
 
         foreach ($formats as $format) {
             $variantPath = $this->variantPath($variant, $format);
 
             if ($disk->exists($variantPath)) {
-                return $variantPath;
+                return [$variantDisk, $variantPath];
             }
         }
 
-        return (string) $this->path;
+        return [$this->disk ?? 's3', (string) $this->path];
     }
 
     public function downloadName(): string
