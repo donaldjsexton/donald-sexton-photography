@@ -41,9 +41,29 @@ class ShareToken extends Model
     {
         static::creating(function (ShareToken $shareToken): void {
             if (empty($shareToken->token)) {
-                $shareToken->token = Str::random(48);
+                $shareToken->token = $shareToken->friendlyToken();
             }
         });
+    }
+
+    /**
+     * Readable, unguessable token: a slug of the gallery/album name plus 10
+     * random lowercase characters (about 52 bits), e.g. "nathan-x7k2q9m4ab".
+     * Old 48-character tokens keep working; lookup is by exact token string.
+     */
+    public function friendlyToken(): string
+    {
+        $shareable = $this->shareable;
+        $name = $shareable?->title ?? $shareable?->name ?? '';
+        $prefix = Str::limit(Str::slug((string) $name), 40, '');
+        $prefix = rtrim($prefix, '-');
+
+        do {
+            $random = strtolower(Str::random(10));
+            $token = $prefix !== '' ? $prefix.'-'.$random : Str::random(48);
+        } while (static::query()->withoutGlobalScopes()->where('token', $token)->exists());
+
+        return $token;
     }
 
     /**

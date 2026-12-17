@@ -219,6 +219,31 @@ class GalleryShareTest extends TestCase
         $this->assertSame('webp-bytes', $response->streamedContent());
     }
 
+    public function test_new_share_tokens_are_friendly_and_legacy_tokens_still_work(): void
+    {
+        $gallery = Gallery::factory()->create(['title' => 'Nathan']);
+        $a = new ShareToken;
+        $a->shareable()->associate($gallery);
+        $a->save();
+        $b = new ShareToken;
+        $b->shareable()->associate($gallery);
+        $b->save();
+
+        $this->assertMatchesRegularExpression('/^nathan-[a-z0-9]{10}$/', $a->token);
+        $this->assertNotSame($a->token, $b->token);
+        $this->get(route('galleries.share.show', $a->token))->assertOk();
+
+        $legacy = ShareToken::factory()->create([
+            'token' => str_repeat('A', 48),
+            'shareable_type' => Gallery::class,
+            'shareable_id' => $gallery->id,
+        ]);
+        $this->get(route('galleries.share.show', $legacy->token))->assertOk();
+
+        $a->delete();
+        $this->get(route('galleries.share.show', $a->token))->assertNotFound();
+    }
+
     private function makeSharedGallery(int $photoCount, ?string $password = null, array $gallery = []): array
     {
         $gallery = Gallery::factory()->create($gallery);
