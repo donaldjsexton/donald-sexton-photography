@@ -29,12 +29,18 @@ class SeoTitlesSafeCommand extends Command
 {
     private const MAX = 70;
 
+    /** Rows Donald chose to leave alone (approved 12-18). */
+    private const SKIP = ['JournalPost#280'];
+
     public function handle(): int
     {
         $items = [];
 
         foreach ([WeddingStory::class => ['venue'], JournalPost::class => ['venues']] as $class => $with) {
             $class::query()->published()->with($with)->each(function (Model $m) use (&$items, $class): void {
+                if (in_array(class_basename($class).'#'.$m->id, self::SKIP, true)) {
+                    return;
+                }
                 $items[] = ['m' => $m, 'type' => class_basename($class), 'old' => trim((string) $m->seo_title)];
             });
         }
