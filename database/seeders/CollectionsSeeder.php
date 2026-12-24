@@ -26,7 +26,7 @@ class CollectionsSeeder extends Seeder
                 'slug' => 'complete',
                 'name' => 'Complete',
                 'headline' => 'All day, all moments.',
-                'summary' => 'Everything in Essential, plus rehearsal coverage, pre-ceremony prep, and first looks. Capture the full narrative from beginning to end.',
+                'summary' => 'Everything in Essential, plus extra pre-ceremony prep and first looks. Capture the full narrative from beginning to end.',
                 'starting_price' => 2800,
                 'price_label' => 'Starting at',
                 'coverage_hours_min' => 8,

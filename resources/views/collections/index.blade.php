@@ -132,7 +132,7 @@
                             </div>
                             <h2 class="collection-step__title">Complete</h2>
                             <p class="collection-step__headline">All day, all moments.</p>
-                            <p class="collection-step__copy">Everything in Essential, plus rehearsal coverage, pre-ceremony prep, and first looks. Capture the full narrative from beginning to end.</p>
+                            <p class="collection-step__copy">Everything in Essential, plus extra pre-ceremony prep and first looks. Capture the full narrative from beginning to end.</p>
                         </div>
                     </article>
                     <article data-reveal class="collection-step-pricing">
