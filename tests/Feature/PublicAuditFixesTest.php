@@ -21,7 +21,7 @@ class PublicAuditFixesTest extends TestCase
 
         $this->assertSame(1, preg_match_all('/<h1\b/i', $content));
         $this->assertStringContainsString(
-            '<h1 class="home-hero__intro-copy">Calm wedding photos that feel like your real day.</h1>',
+            '<h1 class="home-hero__intro-copy">Clearwater wedding photos that feel like your real day.</h1>',
             $content,
         );
         $this->assertStringContainsString('<span class="home-hero__wordmark-line">Donald</span>', $content);
