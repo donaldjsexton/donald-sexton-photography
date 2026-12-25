@@ -21,7 +21,7 @@
     $leadAvif = $leadMedia && method_exists($leadMedia, 'avifPublicUrl') ? $leadMedia->avifPublicUrl() : null;
     $leadAvifSrcset = $leadMedia && method_exists($leadMedia, 'avifSrcset') ? $leadMedia->avifSrcset() : null;
 
-    $introCopy = $intro ?: ($content->settings()?->hero_heading ?? 'Calm wedding photos that feel like your real day.');
+    $introCopy = $intro ?: ($content->settings()?->hero_heading ?? 'Clearwater wedding photos that feel like your real day.');
     $heroEyebrow = $eyebrow ?: 'Wedding Photography';
 @endphp
 

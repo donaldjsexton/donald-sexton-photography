@@ -17,7 +17,7 @@ class JournalController extends Controller
     public function index(): View
     {
         return view('journal.index', [
-            'title' => 'Journal',
+            'title' => 'Clearwater & Tampa Wedding Journal',
             'description' => 'Wedding stories, venue notes, and easy planning help in one place.',
             'posts' => $this->basePostQuery()->paginate(10),
         ]);
