@@ -144,6 +144,14 @@ class SitemapController extends Controller
 
         Venue::query()
             ->select(['id', 'slug', 'name', 'hero_media_id', 'updated_at'])
+            // Imported venues with no copy, photo or published work are blank pages; leave them out until filled.
+            ->where(function ($query): void {
+                $query->whereNotNull('hero_media_id')
+                    ->orWhere(fn ($copy) => $copy->whereNotNull('summary')->where('summary', '!=', ''))
+                    ->orWhere(fn ($copy) => $copy->whereNotNull('body')->where('body', '!=', ''))
+                    ->orWhereHas('journalPosts', fn ($related) => $related->published())
+                    ->orWhereHas('weddingStories', fn ($related) => $related->published());
+            })
             ->with(['heroMedia' => $heroMedia])
             ->chunkById(self::CHUNK_SIZE, function ($venues) use ($entries): void {
                 foreach ($venues as $venue) {

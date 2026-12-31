@@ -233,4 +233,16 @@ class SitemapTest extends TestCase
             $response->assertSee('href="'.url('/'.$slug).'"', false);
         }
     }
+
+    public function test_blank_venues_are_left_out_of_the_sitemap_until_they_have_content(): void
+    {
+        $venue = Venue::create(['name' => 'Blank Hall', 'slug' => 'blank-hall']);
+
+        $this->get(route('sitemap'))->assertOk()->assertDontSee(route('venues.show', 'blank-hall'));
+        $this->get(route('venues.show', 'blank-hall'))->assertOk();
+
+        $venue->update(['body' => '<p>Notes from photographing here.</p>']);
+
+        $this->get(route('sitemap'))->assertOk()->assertSee(route('venues.show', 'blank-hall'));
+    }
 }
