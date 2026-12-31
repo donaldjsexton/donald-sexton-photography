@@ -101,6 +101,20 @@ class SitemapController extends Controller
                 }
             });
 
+        Page::published()
+            ->select(['id', 'slug', 'title', 'template', 'hero_media_id', 'updated_at', 'published_at'])
+            ->with(['heroMedia' => $heroMedia])
+            ->where('template', 'custom')
+            ->chunkById(self::CHUNK_SIZE, function ($pages) use ($entries): void {
+                foreach ($pages as $page) {
+                    $entries->push($this->entry(
+                        url('/'.$page->slug),
+                        $page->updated_at ?? $page->published_at,
+                        $this->imagesFor($page->heroMedia ? collect([$page->heroMedia]) : collect(), $page->title),
+                    ));
+                }
+            });
+
         WeddingStory::published()
             ->select(['id', 'slug', 'title', 'hero_media_id', 'updated_at', 'published_at'])
             ->with(['heroMedia' => $heroMedia, 'media' => $gallery])

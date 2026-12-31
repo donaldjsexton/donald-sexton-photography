@@ -194,4 +194,28 @@ class SitemapTest extends TestCase
 
         $this->assertFalse(Cache::has('sitemap.xml.body'));
     }
+
+    public function test_custom_pages_are_listed_in_sitemap_and_llms_txt_only_when_published(): void
+    {
+        foreach (['published', 'draft'] as $status) {
+            Page::create([
+                'title' => ucfirst($status).' Service',
+                'slug' => $status.'-service',
+                'template' => 'custom',
+                'status' => $status,
+                'excerpt' => 'A service summary.',
+                'published_at' => $status === 'published' ? now()->subDay() : null,
+            ]);
+        }
+
+        $this->get(route('sitemap'))
+            ->assertOk()
+            ->assertSee(url('/published-service'))
+            ->assertDontSee(url('/draft-service'));
+
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertSee('[Published Service]('.url('/published-service').'): A service summary.', false)
+            ->assertDontSee('draft-service');
+    }
 }
