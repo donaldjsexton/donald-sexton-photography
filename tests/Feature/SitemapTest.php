@@ -114,8 +114,9 @@ class SitemapTest extends TestCase
         $heavyColumnQueried = false;
 
         DB::listen(function ($query) use (&$heavyColumnQueried): void {
-            if (preg_match('/\bfrom\b.*wedding_stories/i', $query->sql) === 1
-                && preg_match('/\b(body|summary)\b/i', $query->sql) === 1) {
+            // Only the selected columns matter: filtering on whether body is empty loads nothing.
+            if (preg_match('/^select (.*?) from\b.*wedding_stories/i', $query->sql, $matches) === 1
+                && preg_match('/\b(body|summary)\b/i', $matches[1]) === 1) {
                 $heavyColumnQueried = true;
             }
         });
