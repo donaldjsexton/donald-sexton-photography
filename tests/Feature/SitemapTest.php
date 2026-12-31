@@ -114,8 +114,9 @@ class SitemapTest extends TestCase
         $heavyColumnQueried = false;
 
         DB::listen(function ($query) use (&$heavyColumnQueried): void {
-            if (preg_match('/\bfrom\b.*wedding_stories/i', $query->sql) === 1
-                && preg_match('/\b(body|summary)\b/i', $query->sql) === 1) {
+            // Only the selected columns matter: filtering on whether body is empty loads nothing.
+            if (preg_match('/^select (.*?) from\b.*wedding_stories/i', $query->sql, $matches) === 1
+                && preg_match('/\b(body|summary)\b/i', $matches[1]) === 1) {
                 $heavyColumnQueried = true;
             }
         });
@@ -232,5 +233,17 @@ class SitemapTest extends TestCase
         ] as $slug) {
             $response->assertSee('href="'.url('/'.$slug).'"', false);
         }
+    }
+
+    public function test_blank_venues_are_left_out_of_the_sitemap_until_they_have_content(): void
+    {
+        $venue = Venue::create(['name' => 'Blank Hall', 'slug' => 'blank-hall']);
+
+        $this->get(route('sitemap'))->assertOk()->assertDontSee(route('venues.show', 'blank-hall'));
+        $this->get(route('venues.show', 'blank-hall'))->assertOk();
+
+        $venue->update(['body' => '<p>Notes from photographing here.</p>']);
+
+        $this->get(route('sitemap'))->assertOk()->assertSee(route('venues.show', 'blank-hall'));
     }
 }
