@@ -46,7 +46,9 @@
         <x-blocks :blocks="$page->blocks" />
     @elseif ($page->body)
         <x-editorial.reading-section>
-            {!! $page->body !!}
+            <div class="page-copy">
+                {!! $page->body !!}
+            </div>
         </x-editorial.reading-section>
     @endif
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Collection;
 use App\Models\JournalPost;
+use App\Models\Page;
 use App\Models\Venue;
 use App\Models\WeddingStory;
 use Illuminate\Http\Response;
@@ -33,6 +34,19 @@ class LlmsTxtController extends Controller
             '- [Hilton Clearwater Beach weddings]('.route('venues.show', 'hilton-clearwater-beach-resort-and-spa').'): The Krysinsky wedding at Hilton Clearwater Beach Resort & Spa.',
             '- [Check Availability]('.route('inquiry.create').'): Inquiry form for date and venue. Includes FAQ on travel, pricing, and style.',
         ];
+
+        $servicePages = Page::published()->where('template', 'custom')->orderBy('title')->get();
+
+        if ($servicePages->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Services';
+            $lines[] = '';
+
+            foreach ($servicePages as $page) {
+                $summary = trim((string) $page->excerpt);
+                $lines[] = '- ['.$page->title.']('.url('/'.$page->slug).')'.($summary !== '' ? ': '.$summary : '');
+            }
+        }
 
         $stories = WeddingStory::published()
             ->with('venue')

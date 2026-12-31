@@ -2681,6 +2681,44 @@ img {
     margin-bottom: 0;
 }
 
+.page-copy > * + * {
+    margin-top: 1.15rem;
+}
+
+.page-copy h2,
+.page-copy h3 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.15;
+}
+
+.page-copy h2 {
+    font-size: 2rem;
+}
+
+.page-copy h3 {
+    margin-top: 2.25rem;
+    font-size: 1.6rem;
+}
+
+.page-copy ul,
+.page-copy ol {
+    padding-left: 1.35rem;
+}
+
+.page-copy ul {
+    list-style: disc;
+}
+
+.page-copy ol {
+    list-style: decimal;
+}
+
+.page-copy li + li {
+    margin-top: 0.6rem;
+}
+
 .rich-text figure {
     margin: 0;
 }
