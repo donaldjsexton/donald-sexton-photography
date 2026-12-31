@@ -44,4 +44,9 @@ return [
 
     'public_cache_ttl' => (int) env('PUBLIC_CACHE_TTL', 300),
 
+    // Third-party profiles for the same business, added to schema.org sameAs.
+    'directory_profiles' => [
+        'https://www.zola.com/wedding-vendors/wedding-photographers/donald-sexton-photography',
+        'https://www.weddingwire.com/biz/donald-sexton-photography-clearwater/b8704c9cd6b355e1.html',
+    ],
 ];
