@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Clearwater Wedding Photographer, Calm & Natural | Donald Sexton')
-@section('meta_description', 'Calm, natural wedding photography in Clearwater and across Tampa Bay. See full wedding stories, clear collection pricing, and check your date.')
+@section('title', 'Clearwater Wedding Photographer, From $2,100 | Donald Sexton')
+@section('meta_description', 'Clearwater, FL wedding photographer, 5-star rated on Google. Collections from $2,100. See full wedding stories from across Tampa Bay and check your date.')
 @section('canonical_url', url()->current())
 @section('og_image', $content->leadImage() ?: '')
 @section('og_image_alt', 'Donald Sexton Photography')
