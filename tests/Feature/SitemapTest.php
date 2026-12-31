@@ -218,4 +218,19 @@ class SitemapTest extends TestCase
             ->assertSee('[Published Service]('.url('/published-service').'): A service summary.', false)
             ->assertDontSee('draft-service');
     }
+
+    public function test_footer_links_to_every_service_page(): void
+    {
+        $response = $this->get(route('weddings.index'))->assertOk();
+
+        foreach ([
+            'clearwater-wedding-photographer',
+            'clearwater-beach-elopement-photographer',
+            'clearwater-beach-proposal-photographer',
+            'clearwater-studio-portraits',
+            'family-portraits',
+        ] as $slug) {
+            $response->assertSee('href="'.url('/'.$slug).'"', false);
+        }
+    }
 }
