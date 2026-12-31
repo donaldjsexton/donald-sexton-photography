@@ -160,7 +160,7 @@ class PublicRoutesTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('<title>Clearwater Wedding Photographer, Calm &amp; Natural | Donald Sexton</title>', false)
-            ->assertSee('<meta name="description" content="Calm, natural wedding photography in Clearwater and across Tampa Bay. See full wedding stories, clear collection pricing, and check your date.">', false)
+            ->assertSee('<meta name="description" content="Clearwater, FL wedding photographer, 5-star rated on Google. Collections from $2,100. See full wedding stories from across Tampa Bay and check your date.">', false)
             ->assertSee('<meta name="robots" content="index,follow,max-image-preview:large">', false)
             ->assertSee('"@type":"WebSite"', false)
             ->assertSee('"@type":"ProfessionalService"', false)
