@@ -163,7 +163,7 @@ class PublicRoutesTest extends TestCase
             ->assertSee('<meta name="description" content="Calm, natural wedding photography in Clearwater and across Tampa Bay. See full wedding stories, clear collection pricing, and check your date.">', false)
             ->assertSee('<meta name="robots" content="index,follow,max-image-preview:large">', false)
             ->assertSee('"@type":"WebSite"', false)
-            ->assertSee('"@type":"WeddingPhotographer"', false)
+            ->assertSee('"@type":"ProfessionalService"', false)
             ->assertSee('"addressLocality":"Clearwater"', false);
     }
 

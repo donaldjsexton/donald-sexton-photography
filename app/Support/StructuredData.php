@@ -110,7 +110,8 @@ class StructuredData
 
         return self::compact([
             '@context' => 'https://schema.org',
-            '@type' => 'WeddingPhotographer',
+            // Must be a real schema.org type; ProfessionalService is a LocalBusiness.
+            '@type' => 'ProfessionalService',
             '@id' => self::organizationId(),
             'name' => self::siteName(),
             'url' => $siteUrl,
@@ -135,6 +136,9 @@ class StructuredData
                 'Engagement Photography',
                 'Elopement Photography',
                 'Documentary Wedding Photography',
+                'Proposal Photography',
+                'Portrait Photography',
+                'Family Photography',
             ],
             'makesOffer' => [
                 [
@@ -163,6 +167,36 @@ class StructuredData
                         '@type' => 'Service',
                         'name' => 'Elopement Photography',
                         'serviceType' => 'Elopement Photography',
+                        'areaServed' => 'Florida',
+                        'provider' => ['@id' => self::organizationId()],
+                    ],
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Proposal Photography',
+                        'serviceType' => 'Proposal Photography',
+                        'areaServed' => 'Florida',
+                        'provider' => ['@id' => self::organizationId()],
+                    ],
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Portrait Photography',
+                        'serviceType' => 'Portrait Photography',
+                        'areaServed' => 'Florida',
+                        'provider' => ['@id' => self::organizationId()],
+                    ],
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Family Photography',
+                        'serviceType' => 'Family Photography',
                         'areaServed' => 'Florida',
                         'provider' => ['@id' => self::organizationId()],
                     ],
@@ -213,7 +247,7 @@ class StructuredData
 
     /**
      * Wedding photography is by-appointment, so we model availability as a
-     * `Mon-Sun 09:00-18:00` window unless the admin overrides the note.
+     * `Mon-Fri 09:00-17:00` window, matching the Google Business Profile.
      *
      * @return array<int, array<string, mixed>>|null
      */
@@ -227,9 +261,9 @@ class StructuredData
 
         return [[
             '@type' => 'OpeningHoursSpecification',
-            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
             'opens' => '09:00',
-            'closes' => '18:00',
+            'closes' => '17:00',
             'description' => $note,
         ]];
     }
@@ -239,7 +273,10 @@ class StructuredData
      */
     private static function organizationSameAs(): ?array
     {
-        $urls = SiteSetting::current()->socialProfileUrls();
+        $urls = array_values(array_unique([
+            ...SiteSetting::current()->socialProfileUrls(),
+            ...config('seo.directory_profiles', []),
+        ]));
 
         return $urls === [] ? null : $urls;
     }

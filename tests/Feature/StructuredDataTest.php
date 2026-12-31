@@ -185,10 +185,13 @@ class StructuredDataTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('"@type":"WeddingPhotographer"', false)
+            ->assertSee('"@type":"ProfessionalService"', false)
             ->assertSee('"name":"Wedding Photography"', false)
             ->assertSee('"name":"Engagement Photography"', false)
             ->assertSee('"name":"Elopement Photography"', false)
+            ->assertSee('"name":"Proposal Photography"', false)
+            ->assertSee('"name":"Portrait Photography"', false)
+            ->assertSee('zola.com', false)
             ->assertSee('"founder":', false)
             ->assertSee('"name":"Donald Sexton"', false);
     }
